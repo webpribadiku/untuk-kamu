@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded',()=>lock(window.covered));
 button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:0 26px 60px #05081acc,0 0 40px #f0a9c040}
 .shot{display:grid;place-content:center;justify-items:center;aspect-ratio:4/5;overflow:hidden;color:#fffc;font:italic 500 17px/1.3 var(--ui)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}.shot svg{width:40px;height:40px}
-#memt p{margin-top:10px;font-style:italic;color:var(--dim)}
+#memt p,.hint{margin-top:10px;font-style:italic;color:var(--dim)}
 #zoom.mem{grid-template-rows:minmax(0,1fr);cursor:pointer;animation:none}.flyer{perspective:1500px;will-change:transform}.turn{width:min(84vw,calc((100vh - 150px)*.72),440px);text-align:center}.turn p{margin-top:18px;font-style:italic;color:var(--dim);min-height:1.6em}
 .card3{position:relative;display:block;width:100%;padding:0;border:0;background:none;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1.100s cubic-bezier(.45,.05,.2,1)}.card3.flip{transform:rotateY(180deg)}
 .side{backface-visibility:hidden;-webkit-backface-visibility:hidden}#zoom.mem .side.frame{width:100%;animation:none;transform:rotateY(0deg)}
@@ -319,7 +319,8 @@ a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:no
 /* our memories, jumlahnya bebas: src = foto, date = tanggal atau tempat (boleh kosong), note = cerita di balik foto */
 const contoh='Nanti ceritamu tentang foto ini ditulis di sini. Kapan, di mana, dan apa yang paling kamu ingat dari hari itu.';
 const memories=Array.from({length:12},()=>({src:'',date:'Tanggal atau tempat',note:contoh}));
-const outings=[{src:'',cap:'Jalan pertama kita'},{src:'',cap:'Makan enak berdua'},{src:'',cap:'Ketawa terus'},{src:'',cap:'Pulang kemalaman'}];
+/* kartu Foto: cap = keterangan di depan, date dan note = tulisan di baliknya */
+const outings=['Jalan pertama kita','Makan enak berdua','Ketawa terus','Pulang kemalaman'].map(cap=>({src:'',cap,date:'Tanggal atau tempat',note:contoh}));
 const portrait='';
 const words=['baik','lembut','sabar','hangat','kuat','manis','tulus','favoritku'];
 /* lentera harapan: tulis harapanmu; email = alamat tujuan; kode = kode acak dari FormSubmit setelah aktivasi, menggantikan alamat saat mengirim */
@@ -363,16 +364,14 @@ setTimeout(()=>{const k=innerWidth<600?.62:1;$('posy').append(bloom(0,92));
  const size=()=>{d=Math.min(devicePixelRatio||1,1.5);w=v.width=innerWidth*d;h=v.height=innerHeight*d};size();addEventListener('resize',size);
  const f=n=>{if(!window.covered){const t=n/1000;g.clearRect(0,0,w,h);for(const q of p){const y=((q.y-t*q.v)%1+1)%1,x=q.x+Math.sin(t*.25*q.s+q.a)*.02,o=.25+.55*Math.abs(Math.sin(t*q.s*.6+q.a));g.fillStyle=q.k;g.globalAlpha=o*.18;g.beginPath();g.arc(x*w,y*h,q.r*d*4,0,6.3);g.fill();g.globalAlpha=o;g.beginPath();g.arc(x*w,y*h,q.r*d,0,6.3);g.fill()}}if(!calm)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
-/* ---- foto diperbesar ---- */
-const zoom=(b,host)=>{const z=document.createElement('button');z.id='zoom';z.type='button';z.setAttribute('aria-label','Tutup foto');const q=document.createElement('span');q.className='frame';q.innerHTML=b.innerHTML;z.append(q);z.onclick=()=>{z.remove();b.focus({preventScroll:true})};host.append(z);z.focus({preventScroll:true})};
 const shot=(p,label,i=0)=>`<span class="shot" style="background:${soft[i%6]}">${p.src?`<img src="${p.src}" alt="${esc(p.cap||label)}">`:use('photo')+label}</span>`;
 
 /* ---- our memories ---- */
 $('pile').innerHTML=memories.map((m,i)=>`<figure style="animation-delay:${.3+Math.min(i,8)*.16}s"><button type="button" class="frame" style="--a:${[-3,2,-1.5,3,2.5,-2,1.5,-3,-1.5,2.5,-2.5,1][i%12]}deg" aria-label="Perbesar foto ${i+1}">${shot({src:m.src,cap:'Foto kenangan '+(i+1)},'',i)}</button></figure>`).join('');
-const flip=(b,m,i)=>{const z=document.createElement('div');z.id='zoom';z.className='mem';z.innerHTML=`<div class="turn"><div class="flyer"><button type="button" class="card3" aria-label="Balik foto"><span class="side frame">${shot({src:m.src,cap:'Foto kenangan '+(i+1)},'',i)}</span><span class="side back"><span class="said">${m.date?`<i>${esc(m.date)}</i>`:''}${esc(m.note)}</span></span></button></div><p>${m.note?'Ketuk fotonya untuk membalik':''}</p></div><button type="button" class="shutz" aria-label="Tutup foto"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
+const flip=(b,m,i,label='')=>{const z=document.createElement('div');z.id='zoom';z.className='mem';z.innerHTML=`<div class="turn"><div class="flyer"><button type="button" class="card3" aria-label="Balik foto"><span class="side frame">${shot({src:m.src,cap:m.cap||'Foto kenangan '+(i+1)},label,i)}${m.cap?`<em>${esc(m.cap)}</em>`:''}</span><span class="side back"><span class="said">${m.date?`<i>${esc(m.date)}</i>`:''}${esc(m.note)}</span></span></button></div><p>${m.note?'Ketuk fotonya untuk membalik':''}</p></div><button type="button" class="shutz" aria-label="Tutup foto"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
  const k=z.querySelector('.card3'),h=z.querySelector('p'),fl=z.querySelector('.flyer'),x=z.querySelector('.shutz'),ez='cubic-bezier(.32,.02,.12,1)';
  /* posisi asal foto: titik tengah, ukuran, dan kemiringannya */
- const home=()=>{const q=b.parentElement.getBoundingClientRect(),c=z.getBoundingClientRect(),cs=getComputedStyle(b);let ox=0,oy=0,e=fl;while(e&&e!==z){ox+=e.offsetLeft;oy+=e.offsetTop;e=e.offsetParent}
+ const home=()=>{const q=(b.closest('figure')||b).getBoundingClientRect(),c=z.getBoundingClientRect(),cs=getComputedStyle(b);let ox=0,oy=0,e=fl;while(e&&e!==z){ox+=e.offsetLeft;oy+=e.offsetTop;e=e.offsetParent}
   return `translate(${q.left+q.width/2-c.left-ox-fl.offsetWidth/2}px,${q.top+q.height/2-c.top-oy-fl.offsetHeight/2}px) rotate(${cs.getPropertyValue('--a')||'0deg'}) scale(${q.width/fl.offsetWidth})`};
  let bye=false;const end=()=>{if(bye)return;bye=true;const done=()=>{b.style.visibility='';z.remove();b.focus({preventScroll:true})};if(calm)return done();
   const now=getComputedStyle(fl).transform,o={duration:950,easing:ez,fill:'forwards'};fl.getAnimations().forEach(a=>a.cancel());k.style.transitionDuration='.8s';k.classList.remove('flip');z.style.pointerEvents='none';
@@ -382,7 +381,7 @@ const flip=(b,m,i)=>{const z=document.createElement('div');z.id='zoom';z.classNa
  k.onclick=()=>{if(!m.note)return;const o=k.classList.toggle('flip');h.textContent=o?'Ketuk lagi untuk melihat fotonya':'Ketuk fotonya untuk membalik'};
  z.onclick=e=>{if(!e.target.closest('.card3'))end()};z.end=end;$('stage').append(z);
  /* bingkai besar dibuat sebanding dengan bingkai kecil supaya menyatu saat kembali */
- const cs=getComputedStyle(b),g=fl.offsetWidth/b.offsetWidth;z.querySelector('.side.frame').style.padding=['Top','Right','Bottom','Left'].map(d=>parseFloat(cs['padding'+d])*g+'px').join(' ');
+ const cs=getComputedStyle(b),g=fl.offsetWidth/b.offsetWidth;z.querySelector('.side.frame').style.padding=['Top','Right','Bottom','Left'].map(d=>parseFloat(cs['padding'+d])*g+'px').join(' ');{const a=b.querySelector('em'),c=z.querySelector('.side.frame em');if(a){const t=getComputedStyle(a);c.style.fontSize=parseFloat(t.fontSize)*g+'px';c.style.paddingTop=parseFloat(t.paddingTop)*g+'px'}}
  if(!calm){b.style.visibility='hidden';const o={duration:900,easing:ez};z.animate([{backgroundColor:'#0c112600'},{backgroundColor:'#0c1126e6'}],o);for(const e of [h,x])e.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],o);fl.animate([{transform:home()},{transform:'translate(0,0)'}],o)}
  k.focus({preventScroll:true})};
 $('pile').onclick=e=>{const b=e.target.closest('button');if(b){const i=[...$('pile').children].indexOf(b.parentElement);flip(b,memories[i],i)}};
@@ -528,7 +527,7 @@ const views={
 <div class="prog"><i id="pfill"></i></div><ol class="rows">${picks.map((s,i)=>{const n=songs.indexOf(s),t=n<0?'a':'button',at=n<0?`href="${esc(playlist.link)}" target="_blank" rel="noopener"`:`type="button" data-song="${n}"`;return `<li><${t} class="row" ${at}><span class="no"><span>${i+1}</span><span class="eq"><i></i><i></i><i></i></span></span><span><strong>${esc(s.title)}</strong><small>${esc(s.by)}</small></span><time>${mmss(s.dur)}</time></${t}></li>`}).join('')}</ol>${songs===tunes?'<p class="acts">Diiringi <span id="with"></span></p>':songs[0]===bg?'<p class="acts">Sedang diputar: <span id="with"></span></p>':''}${playlist.link?`<p class="acts"><a class="sp" href="${esc(playlist.link)}" target="_blank" rel="noopener">Buka di Spotify</a></p>`:''}</div><div class="deck rise" id="deck" style="animation-delay:.25s">${use('vinyl','disc')}${$('stage').classList.contains('spot')?'<div id="slot"></div>':''}</div></div>`,()=>{
   document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>music.pick(+b.dataset.song));wire();music.show();
   if($('slot'))requestAnimationFrame(dock);const run=()=>{if(!$('pfill'))return;const [t,d]=music.time();$('pfill').style.transform=`scaleX(${d?Math.min(1,t/d):0})`;requestAnimationFrame(run)};run()}],
- foto:()=>[`<div class="fill"><h2 class="rise">Tentang Kita Berdua</h2>${polas(outings,'Foto berdua')}</div>`],
+ foto:()=>[`<div class="fill"><div class="rise"><h2>Tentang Kita Berdua</h2><p class="hint">Ketuk fotonya, ada cerita di baliknya.</p></div>${polas(outings,'Foto berdua')}</div>`],
  surat:()=>{let n=0;return[`<div class="fill"><div id="letter">${letter.split(/\n\s*\n/).map(p=>`<p>${p.split(/\s+/).map(w=>`<span style="animation-delay:${(.5+n++*.13).toFixed(2)}s">${esc(w)}</span>`).join(' ')}</p>`).join('')}<small class="ex">Teks contoh, nanti diganti dengan ucapanmu.</small></div></div>`,()=>{$('letter').onclick=()=>$('letter').classList.add('all')}]},
  kejutan:()=>{const li=(a,o)=>`<ul>${a.map((x,i)=>`<li style="animation-delay:${.7+(i*2+o)*.22}s">${esc(x)}</li>`).join('')}</ul>`;return[`<div class="fill"><div class="wow">${li(words.filter((_,i)=>i%2<1),0)}<div class="face rise"><div class="ring" id="ring"></div>${shot({src:portrait,cap:'Foto kamu'},'Foto favorit',1)}</div>${li(words.filter((_,i)=>i%2),1)}</div><p id="vow">${vows.map((v,i)=>`<span class="${i?'':'on'}">${esc(v)}</span>`).join('')}</p><p style="text-align:center"><button class="btn" id="towish" type="button">Buka harapanku</button></p></div>`,()=>{$('towish').onclick=wishMine;for(let i=0;i<16;i++){const n=bloom([0,3,14,2,15,1,7,5,16,9,0,13,2,3,14,1][i],innerWidth<680?54:76),a=i/16*6.2832;n.style.left=50+Math.cos(a)*42+'%';n.style.top=50+Math.sin(a)*42+'%';$('ring').append(n)}const id=++vow;let k=0;const turn=()=>{const s=$('vow')?.children;if(id!==vow||!s)return;s[k].classList.remove('on');k=(k+1)%s.length;s[k].classList.add('on');setTimeout(turn,4200)};setTimeout(turn,4200)}]}};
 /* ---- lentera harapan ---- */
@@ -550,7 +549,7 @@ const launch=v=>{from=null;shut();landed();const w=$('world'),q=$('sky');w.class
    else{b.remove();t.innerHTML=`Belum berhasil terkirim. <a href="${esc(surel)}"${hp?'':' target="_blank" rel="noopener"'}>Kirim lewat Gmail</a>`}};
   $('back2').onclick=landed;$('redo').onclick=()=>{landed();reset();playBloom()};if($('pesan'))$('pesan').onplay=()=>{if($('stage').classList.contains('playing'))music.toggle()}},900)},16400*T)};
 let from=null,clean=0;
-const show=(k,b)=>{const [html,after]=views[k]();clearTimeout(clean);from=b;$('body').innerHTML=html;$('body').scrollTop=0;$('win').setAttribute('aria-label',b.textContent);$('veil').classList.add('on');after?.();$('body').querySelectorAll('.frame').forEach(s=>s.onclick=()=>zoom(s,$('win')));$('shut').focus({preventScroll:true})};
+const show=(k,b)=>{const [html,after]=views[k]();clearTimeout(clean);from=b;$('body').innerHTML=html;$('body').scrollTop=0;$('win').setAttribute('aria-label',b.textContent);$('veil').classList.add('on');after?.();$('body').querySelectorAll('.pics .frame').forEach((s,i)=>s.onclick=()=>flip(s,outings[i],i,'Foto berdua '+(i+1)));$('shut').focus({preventScroll:true})};
 const shut=()=>{$('zoom')?.remove();$('slot')?.remove();if(!$('veil').classList.contains('on'))return;vow++;$('veil').classList.remove('on');clean=setTimeout(()=>$('body').innerHTML='',750);from?.focus({preventScroll:true})};
 $('shut').onclick=shut;$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom')?($('zoom').end||(()=>$('zoom').click()))():shut()});
