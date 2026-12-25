@@ -7,7 +7,7 @@
 <meta property="og:title" content="Selamat tahun baru, kamu">
 <meta property="og:description" content="Ada sesuatu untukmu. Ketuk amplopnya.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&family=Playfair+Display:ital,wght@0,600;1,600&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&family=Playfair+Display:ital,wght@0,600;1,600&family=Caveat:wght@600&family=Figtree:wght@500;700&display=swap">
 <style>
 /* Malam romantis: biru malam (dasar), cahaya mawar, biru, dan sampanye; tulisan putih serif. Satu palet malam untuk semua tema. */
 :root{color-scheme:dark;--night:#141a33;--ink:#fffaf6;--dim:#cdd3e8;--rose:#f0a9c0;--blue:#a9c8f2;--gold:#f0d79a;--line:#ffffff3d;--se:"Playfair Display",Georgia,serif;--ui:"EB Garamond",Georgia,serif;--soft:cubic-bezier(.22,.75,.2,1)}
@@ -168,12 +168,21 @@ document.addEventListener('DOMContentLoaded',()=>lock(window.covered));
 button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:0 26px 60px #05081acc,0 0 40px #f0a9c040}
 .shot{display:grid;place-content:center;justify-items:center;aspect-ratio:4/5;overflow:hidden;color:#fffc;font:italic 500 17px/1.3 var(--ui)}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}.shot svg{width:40px;height:40px}
+#memt p{margin-top:10px;font-style:italic;color:var(--dim)}
+#zoom.mem{grid-template-rows:minmax(0,1fr);cursor:pointer}.turn{width:min(84vw,calc((100vh - 150px)*.72),440px);perspective:1500px;text-align:center;animation:rise 1s var(--soft)}.turn p{margin-top:18px;font-style:italic;color:var(--dim);min-height:1.6em}
+.card3{position:relative;display:block;width:100%;padding:0;border:0;background:none;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1.100s cubic-bezier(.45,.05,.2,1)}.card3.flip{transform:rotateY(180deg)}
+.side{backface-visibility:hidden;-webkit-backface-visibility:hidden}#zoom.mem .side.frame{width:100%;animation:none;transform:rotateY(0deg)}
+.back{position:absolute;inset:0;transform:rotateY(180deg);border-radius:2px;background:linear-gradient(#fffdf9,#f8efe8);color:#2c3560;box-shadow:0 18px 44px #05081a99;padding:9%;display:grid;align-items:center;text-align:left;overflow:hidden}
+.back::before{content:"";position:absolute;inset:3.500%;border:1px solid #d9a9b8;pointer-events:none}
+.said{max-height:100%;overflow:auto;font:600 clamp(22px,3.200vh,29px)/1.35 Caveat,"Segoe Script",cursive;white-space:pre-line}.said i{display:block;font:italic 500 17px/1.3 var(--ui);color:#a24d6b;margin-bottom:12px}
+.back .seal{position:absolute;right:5%;bottom:4%;width:15%!important;height:auto!important}
+.shutz{position:absolute;right:14px;top:14px;width:48px;height:48px;border:0;background:none;display:grid;place-items:center}.shutz svg{width:20px}
 #memn{text-align:center;padding:20px 0 70px}
 @media(max-width:680px){#pile{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <i class="gl a"></i><i class="gl b"></i><i class="gl c"></i><canvas id="dust" aria-hidden="true"></canvas>
 <div id="mem" class="layer">
-  <div id="memt"><h2>Our Memories</h2></div>
+  <div id="memt"><h2>Our Memories</h2><p>Ketuk fotonya, ada cerita di baliknya.</p></div>
   <div id="pile"></div>
   <div id="memn"><button class="btn" id="next" type="button">Lanjutkan</button></div>
 </div>
@@ -294,8 +303,9 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
 <script>
 {
 /* ================= ISI KADO: ganti di sini ================= */
-/* our memories: '' = bingkai kosong, jumlahnya bebas */
-const memories=Array(12).fill('');
+/* our memories, jumlahnya bebas: src = foto, date = tanggal atau tempat (boleh kosong), note = cerita di balik foto */
+const contoh='Nanti ceritamu tentang foto ini ditulis di sini. Kapan, di mana, dan apa yang paling kamu ingat dari hari itu.';
+const memories=Array.from({length:12},()=>({src:'',date:'Tanggal atau tempat',note:contoh}));
 const outings=[{src:'',cap:'Jalan pertama kita'},{src:'',cap:'Makan enak berdua'},{src:'',cap:'Ketawa terus'},{src:'',cap:'Pulang kemalaman'}];
 const portrait='';
 const words=['baik','lembut','sabar','hangat','kuat','manis','tulus','favoritku'];
@@ -341,8 +351,13 @@ const zoom=(b,host)=>{const z=document.createElement('button');z.id='zoom';z.typ
 const shot=(p,label,i=0)=>`<span class="shot" style="background:${soft[i%6]}">${p.src?`<img src="${p.src}" alt="${esc(p.cap||label)}">`:use('photo')+label}</span>`;
 
 /* ---- our memories ---- */
-$('pile').innerHTML=memories.map((m,i)=>`<figure style="animation-delay:${.3+Math.min(i,8)*.16}s"><button type="button" class="frame" style="--a:${[-3,2,-1.5,3,2.5,-2,1.5,-3,-1.5,2.5,-2.5,1][i%12]}deg" aria-label="Perbesar foto ${i+1}">${shot({src:m,cap:'Foto kenangan '+(i+1)},'',i)}</button></figure>`).join('');
-$('pile').onclick=e=>{const b=e.target.closest('button');if(b)zoom(b,$('stage'))};
+$('pile').innerHTML=memories.map((m,i)=>`<figure style="animation-delay:${.3+Math.min(i,8)*.16}s"><button type="button" class="frame" style="--a:${[-3,2,-1.5,3,2.5,-2,1.5,-3,-1.5,2.5,-2.5,1][i%12]}deg" aria-label="Perbesar foto ${i+1}">${shot({src:m.src,cap:'Foto kenangan '+(i+1)},'',i)}</button></figure>`).join('');
+const flip=(b,m,i)=>{const z=document.createElement('div');z.id='zoom';z.className='mem';z.innerHTML=`<div class="turn"><button type="button" class="card3" aria-label="Balik foto"><span class="side frame">${shot({src:m.src,cap:'Foto kenangan '+(i+1)},'',i)}</span><span class="side back"><span class="said">${m.date?`<i>${esc(m.date)}</i>`:''}${esc(m.note)}</span></span></button><p>${m.note?'Ketuk fotonya untuk membalik':''}</p></div><button type="button" class="shutz" aria-label="Tutup foto"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>`;
+ const k=z.querySelector('.card3'),h=z.querySelector('p'),end=()=>{z.remove();b.focus({preventScroll:true})};
+ const n=bloom([0,3,14,2,7,15][i%6],64);n.className='seal';z.querySelector('.back').append(n);
+ k.onclick=()=>{if(!m.note)return;const o=k.classList.toggle('flip');h.textContent=o?'Ketuk lagi untuk melihat fotonya':'Ketuk fotonya untuk membalik'};
+ z.onclick=e=>{if(!e.target.closest('.card3'))end()};z.end=end;$('stage').append(z);k.focus({preventScroll:true})};
+$('pile').onclick=e=>{const b=e.target.closest('button');if(b){const i=[...$('pile').children].indexOf(b.parentElement);flip(b,memories[i],i)}};
 window.revealed=()=>$('mem').classList.add('in');if(!window.covered)window.revealed();
 $('next').onclick=()=>{go('ask');$('yes').focus({preventScroll:true})};
 
@@ -488,7 +503,7 @@ let from=null,clean=0;
 const show=(k,b)=>{const [html,after]=views[k]();clearTimeout(clean);from=b;$('body').innerHTML=html;$('body').scrollTop=0;$('win').setAttribute('aria-label',b.textContent);$('veil').classList.add('on');after?.();$('body').querySelectorAll('.frame').forEach(s=>s.onclick=()=>zoom(s,$('win')));$('shut').focus({preventScroll:true})};
 const shut=()=>{$('zoom')?.remove();$('slot')?.remove();if(!$('veil').classList.contains('on'))return;vow++;$('veil').classList.remove('on');clean=setTimeout(()=>$('body').innerHTML='',750);from?.focus({preventScroll:true})};
 $('shut').onclick=shut;$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom')?$('zoom').click():shut()});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom')?($('zoom').end||(()=>$('zoom').click()))():shut()});
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>show(b.dataset.w,b));
 askView();go('mem');
 }
