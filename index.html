@@ -34,7 +34,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 <body>
 <style>
 #cover{position:fixed;inset:0;z-index:10;display:none;overflow:hidden}
-#cover.on{display:block}
+#cover.on{display:block;cursor:pointer}
 #cover .bg{position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,#7d4a6c 0,#2b2c55 55%,#141a33)}
 #cover canvas{pointer-events:none;position:absolute;inset:0;width:100%;height:100%}
 #mist{opacity:0}
@@ -138,7 +138,7 @@ const open=()=>{if(busy)return;busy=true;cover.classList.add('go');if(still){hid
   requestAnimationFrame(step)};
  requestAnimationFrame(step)};
 window.playBloom=()=>{show();setTimeout(open,350)};
-$('gift').onclick=open;show();setTimeout(paint,150);
+cover.onclick=open;show();setTimeout(paint,150);
 document.addEventListener('DOMContentLoaded',()=>lock(window.covered));
 }
 </script>
@@ -399,18 +399,20 @@ let music=(()=>{let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D
  return{start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+songs.length)%songs.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
 /* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Kalau Spotify tidak bisa dimuat, nada kotak musik tetap dipakai ---- */
 const link=API=>API.createController($('embed'),{uri:'spotify:track:'+bg.id,width:'100%',height:80},c=>{
- let at=0,on=false,pos=0,len=0,seen=0,moved=0;const id=()=>'spotify:track:'+songs[at].id;
+ let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0;const id=()=>'spotify:track:'+songs[at].id;
  const show=()=>{$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by};
  const start=i=>{at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();(c.loadEntity||c.loadUri).call(c,id());c.play();show()};
- c.addListener('playback_update',({data:d})=>{pos=d.position/1000;len=d.duration/1000;const was=on;on=!d.isPaused;if(on)seen=1;
+ c.addListener('playback_update',({data:d})=>{pos=d.position/1000;len=d.duration/1000;const was=on;on=!d.isPaused;if(on)seen=1;if(on&&pos>.2)live=1;
   if(was&&!on&&len&&pos>=len-.6&&Date.now()-moved>3000){moved=Date.now();start(at+1);return}
   if(was!==on)show()});
- c.addListener('ready',()=>{if(want&&!seen)c.play()});
- let want=0;const old=music;songs=[bg,...picks];if(document.querySelector('#stage.playing'))old.toggle();
- music={start,begin:()=>{want=1;if(!on)seen?c.resume():c.play()},toggle:()=>seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>start(at+n),pick:i=>i===at&&seen?c.togglePlay():start(i)};
+ /* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
+ const begin=()=>{if(live||Date.now()-tried<2500)return;tried=Date.now();c.play()};
+ c.addListener('ready',()=>c.play());
+ const old=music;songs=[bg,...picks];if(document.querySelector('#stage.playing'))old.toggle();
+ music={start,begin,toggle:()=>seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>start(at+n),pick:i=>i===at&&seen?c.togglePlay():start(i)};
  $('stage').classList.add('spot');wire();show();if(window.opened)music.begin()});
 window.onSpotifyIframeApiReady=link;{const t=document.createElement('script');t.src='https://open.spotify.com/embed/iframe-api/v1';t.async=true;document.body.append(t)}
-$('gift').addEventListener('click',()=>{window.opened=1;if($('stage').classList.contains('spot'))music.begin()});
+for(const k of ['pointerup','click','keydown'])addEventListener(k,()=>{window.opened=1;if($('stage').classList.contains('spot'))music.begin()},true);
 /* kotak pemutar menempel di pojok, dan pindah ke dalam kartu saat playlist dibuka */
 const dock=()=>{const b=$('spot'),t=$('slot'),w=$('body');if(t&&$('veil').classList.contains('on')){const r=t.getBoundingClientRect(),q=w.getBoundingClientRect();b.className='in';b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;opacity:${r.bottom>q.bottom+4||r.top<q.top-4?0:1}`;requestAnimationFrame(dock)}else{b.className='';b.style.cssText=''}};
 const wire=()=>{document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=music.toggle);document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>music.step(+b.dataset.st))};wire();music.show();
