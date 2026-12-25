@@ -322,8 +322,8 @@ const memories=Array.from({length:12},()=>({src:'',date:'Tanggal atau tempat',no
 const outings=[{src:'',cap:'Jalan pertama kita'},{src:'',cap:'Makan enak berdua'},{src:'',cap:'Ketawa terus'},{src:'',cap:'Pulang kemalaman'}];
 const portrait='';
 const words=['baik','lembut','sabar','hangat','kuat','manis','tulus','favoritku'];
-/* lentera harapan: tulis harapanmu; wa = nomor WhatsApp-mu (62...), kosongkan supaya dia memilih sendiri kontaknya */
-const wish={mine:'Semoga di 2027 kita masih saling menemani, sama-sama bertumbuh, dan punya lebih banyak cerita untuk ditempel di sini.',contoh:true,wa:''};
+/* lentera harapan: tulis harapanmu; email = alamat Gmail tujuan, kosongkan supaya dia mengisinya sendiri */
+const wish={mine:'Semoga di 2027 kita masih saling menemani, sama-sama bertumbuh, dan punya lebih banyak cerita untuk ditempel di sini.',contoh:true,email:''};
 /* pesan penutup: nama file suara (.mp3) atau video (.mp4) di repositori; kosong = tidak tampil */
 const pesan={src:'',title:'Ada pesan dariku untukmu'};
 const vows=['Selamat tahun baru','Terima kasih sudah ada','Sampai jumpa di 2027'];
@@ -528,7 +528,7 @@ const launch=v=>{from=null;shut();landed();const w=$('world'),q=$('sky');w.class
  const tell=(a,b)=>{const e=$('say2');if(!e)return;e.className='';setTimeout(()=>{if($('say2')!==e)return;e.innerHTML=`<i>${a}</i><p>${esc(b)}</p>`;e.className='on'},700)};
  const T=calm?0:1;soon(()=>tell('Harapanku',wish.mine),900*T);soon(()=>tell('Harapanmu',v||'Tersimpan di dalam hatimu.'),7600*T);
  [[12800,.3,.2],[12950,.7,.2],[13700,.5,.13],[14600,.18,.28],[14700,.82,.28]].forEach(([t,x,y],i)=>soon(()=>rocket(W*x,H*y,i===2?'heart':i<2?'heart':'willow',i===2?1.6:1.1),t*T));soon(()=>shower(W/2,H*.2,.7),14600*T);
- soon(()=>{const e=$('say2'),wa=`https://wa.me/${wish.wa}?text=${encodeURIComponent('Harapanku di 2027: '+v)}`,vid=/\.(mp4|webm)$/i.test(pesan.src);e.className='';setTimeout(()=>{if($('say2')!==e)return;e.innerHTML=`<h2>Semoga terkabul, bareng-bareng.</h2>${pesan.src?`<p>${esc(pesan.title)}</p><${vid?'video playsinline':'audio'} id="pesan" src="${esc(pesan.src)}" controls preload="metadata"></${vid?'video':'audio'}>`:''}<div class="pick">${v?`<a class="btn" href="${wa}" target="_blank" rel="noopener">Kirim ke WhatsApp</a>`:''}<button class="btn alt" id="back2" type="button">Kembali</button><button class="btn alt" id="redo" type="button">Ulangi dari awal</button></div>`;e.className='on end';
+ soon(()=>{const e=$('say2'),isi=encodeURIComponent('Harapanku di 2027:\n\n'+v),hal=encodeURIComponent('Harapanku di 2027'),hp=matchMedia('(pointer:coarse)').matches,surel=hp?`mailto:${wish.email}?subject=${hal}&body=${isi}`:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(wish.email)}&su=${hal}&body=${isi}`,vid=/\.(mp4|webm)$/i.test(pesan.src);e.className='';setTimeout(()=>{if($('say2')!==e)return;e.innerHTML=`<h2>Semoga terkabul, bareng-bareng.</h2>${pesan.src?`<p>${esc(pesan.title)}</p><${vid?'video playsinline':'audio'} id="pesan" src="${esc(pesan.src)}" controls preload="metadata"></${vid?'video':'audio'}>`:''}<div class="pick">${v?`<a class="btn" href="${esc(surel)}"${hp?'':' target="_blank" rel="noopener"'}>Kirim ke Gmail</a>`:''}<button class="btn alt" id="back2" type="button">Kembali</button><button class="btn alt" id="redo" type="button">Ulangi dari awal</button></div>`;e.className='on end';
   $('back2').onclick=landed;$('redo').onclick=()=>{landed();reset();playBloom()};if($('pesan'))$('pesan').onplay=()=>{if($('stage').classList.contains('playing'))music.toggle()}},900)},16400*T)};
 let from=null,clean=0;
 const show=(k,b)=>{const [html,after]=views[k]();clearTimeout(clean);from=b;$('body').innerHTML=html;$('body').scrollTop=0;$('win').setAttribute('aria-label',b.textContent);$('veil').classList.add('on');after?.();$('body').querySelectorAll('.frame').forEach(s=>s.onclick=()=>zoom(s,$('win')));$('shut').focus({preventScroll:true})};
