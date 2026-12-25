@@ -337,8 +337,8 @@ Semua yang ada di sini aku buat untuk kamu.`;
 /* playlist: isi src (file lagu) supaya lagu itu diputar di halaman ini; tanpa src barisnya membuka Spotify */
 const playlist={title:'FOR U',by:'dariku',link:'https://open.spotify.com/playlist/5yA4JieCxtiEX8jluF3UIF'};
 const picks=[{id:'0urpBLpcm6DOGzs86rcKd8',title:'Untuk Perempuan Yang Sedang Di Pelukan',by:'Payung Teduh',dur:342,src:''},{id:'7BqBn9nzAq8spo5e7cZ0dJ',title:'Just the Way You Are',by:'Bruno Mars',dur:220,src:''},{id:'6PqWdGIYq5xdLaa4zCZfRp',title:'Jatuh Suka',by:'Tulus',dur:235,src:''},{id:'0GfWxo8gFJKgQ96tBrq3qo',title:'Stuck',by:'LANY',dur:183,src:''},{id:'3hEfpBHxgieRLz4t3kLNEg',title:'About You',by:'The 1975',dur:326,src:''}];
-/* musik latar: mulai saat amplop diketuk */
-const bg={id:'0zB7FqXYqlcjYy2Zclz5r4',title:'i\'ve always loved you',by:'Arash Buana',dur:312,src:''};
+/* musik latar; from = mulai dari detik ke berapa */
+const bg={id:'0zB7FqXYqlcjYy2Zclz5r4',title:'i\'ve always loved you',by:'Arash Buana',dur:312,from:13,src:''};
 /* musik cadangan, dipakai selama belum ada file lagu */
 const tunes=[{title:'Auld Lang Syne',by:'Lagu tradisional',tune:'auld'},{title:'Canon in D',by:'Johann Pachelbel',tune:'canon'},{title:'Lampu Kota',by:'Nada orisinal',tune:'kota'}];
 let songs=picks.some(p=>p.src)?picks.filter(p=>p.src):tunes;
@@ -480,15 +480,19 @@ let music=(()=>{let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D
  return{start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+songs.length)%songs.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
 /* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Kalau Spotify tidak bisa dimuat, nada kotak musik tetap dipakai ---- */
 const link=API=>API.createController($('embed'),{uri:'spotify:track:'+bg.id,width:'100%',height:80},c=>{
- let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0;const id=()=>'spotify:track:'+songs[at].id;
+ let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0;const id=()=>'spotify:track:'+songs[at].id;
  const show=()=>{$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by};
- const start=i=>{at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();(c.loadEntity||c.loadUri).call(c,id());c.play();show()};
- c.addListener('playback_update',({data:d})=>{pos=d.position/1000;len=d.duration/1000;const was=on;on=!d.isPaused;if(on)seen=1;if(on&&pos>.2)live=1;
+ const load=()=>{const f=songs[at].from||0;cue=f;was0=null;(c.loadEntity||c.loadUri).call(c,id(),false,f)};
+ const start=i=>{at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();load();c.play();show()};
+ c.addListener('playback_update',({data:d})=>{pos=d.position/1000;len=d.duration/1000;const was=on;on=!d.isPaused;if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
+  /* pastikan mulai dari detik yang diminta; cuplikan 30 detik tetap dari awal */
+  if(on&&cue&&len){const f=cue;cue=0;if(len<60){if(pos>f-3)c.seek(0)}else if(pos<f-1)c.seek(f)}
+  
   if(was&&!on&&len&&pos>=len-.6&&Date.now()-moved>3000){moved=Date.now();start(at+1);return}
   if(was!==on)show()});
  /* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
  const begin=()=>{if(live||Date.now()-tried<2500)return;tried=Date.now();c.play()};
- c.addListener('ready',()=>c.play());
+ c.addListener('ready',()=>{if(once)return;once=1;load();c.play()});
  const old=music;songs=[bg,...picks];if(document.querySelector('#stage.playing'))old.toggle();
  music={start,begin,toggle:()=>seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>start(at+n),pick:i=>i===at&&seen?c.togglePlay():start(i)};
  $('stage').classList.add('spot');wire();show();if(window.opened)music.begin()});
