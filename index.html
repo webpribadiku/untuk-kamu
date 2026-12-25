@@ -207,24 +207,22 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
 #fw{position:absolute;inset:0;width:100%;height:100%}
 #bank{position:absolute;inset:0;overflow:hidden;overflow:clip;pointer-events:none}#bank::after{content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(#10162d00,#10162dcc)}
 #title{position:absolute;left:0;right:0;top:41%;text-align:center;transform:translateY(-50%);transition:transform 1.800s var(--soft);pointer-events:none}
-.menu #title{transform:translateY(calc(-50% - 17vh)) scale(.54)}
+.menu #title{transform:translateY(calc(-50% - 13vh)) scale(.54)}
 #title h1{font-size:clamp(38px,8.500vw,86px);line-height:1.1}
 #title b{display:block;font:600 clamp(110px,min(27vw,32vh),250px)/1 var(--se);background:linear-gradient(100deg,#c5dbf8,#fff 32%,#f7c3d3 62%,#f3dca4);-webkit-background-clip:text;background-clip:text;color:#0000;filter:drop-shadow(0 0 34px #f0a9c066)}
 #title>*{opacity:0}.play #title>*{animation:dawn 2.200s ease both}.play #title b{animation-delay:.8s}@keyframes dawn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
-#cards{position:absolute;left:50%;top:43%;transform:translateX(-50%);width:min(96vw,900px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.800vw,22px);visibility:hidden}
+#cards{position:absolute;left:50%;top:48%;transform:translateX(-50%);width:min(96vw,900px);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,1.800vw,22px);visibility:hidden}
 .menu #cards{visibility:visible}
 #cards button{width:clamp(98px,14vw,146px);aspect-ratio:3/4;border:1px solid #ffffff4d;border-radius:5px;background:linear-gradient(#ffffff24,#ffffff0d),#1a214299;padding:0 4px 12px;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;opacity:0;box-shadow:0 16px 40px #05081a73;transition:border-color .6s,box-shadow .6s;font:italic 600 clamp(17px,2vw,21px)/1.2 var(--se)}
 .menu #cards button{animation:rise 1.300s var(--soft) both}
 #cards button:hover{border-color:var(--rose);box-shadow:0 16px 50px #05081a99,0 0 34px #f0a9c059}
 #cards canvas{width:62%!important;height:auto!important;transition:transform 1.200s var(--soft);filter:drop-shadow(0 8px 14px #05081a99)}#cards button:hover canvas{transform:scale(1.130) rotate(12deg)}
-#count{position:absolute;left:50%;bottom:max(18px,3.500vh);transform:translateX(-50%);display:flex;gap:clamp(18px,4vw,34px);text-align:center;font-style:italic;font-size:17px;line-height:1.2;color:var(--dim);white-space:nowrap}
-#count b{display:block;font:600 clamp(26px,4vw,34px)/1.15 var(--se);color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 #tune{position:absolute;z-index:3;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;max-width:92vw;padding:2px 6px 2px 18px;border-radius:99px;background:#ffffff1f;border:1px solid #ffffff2e;font:500 15px Figtree,system-ui,sans-serif}
 #tune .eq{margin-right:10px}#now{width:min(150px,34vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tune svg{width:15px;height:15px}#tune [data-pp]{width:34px;height:34px;margin:5px;border-radius:50%;background:#fff;color:#141a33}#tune [data-pp]::after{content:"";position:absolute;width:46px;height:46px}
 #spot{position:absolute;z-index:3;top:14px;right:16px;width:300px;height:80px;border-radius:12px;opacity:0;visibility:hidden;transition:opacity .8s}#spot iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
 .spot #tune,.spot .prog{display:none}.spot[data-at=world] #spot{opacity:1;visibility:visible}.spot[data-at=world]:has(#veil.on) #spot:not(.in){opacity:0;visibility:hidden}#spot.in{position:fixed;right:auto;z-index:5;transition:none}#slot{height:80px;margin-top:16px}
 @media(max-width:900px){#spot{right:auto;left:50%;transform:translateX(-50%);width:min(340px,92vw)}#spot.in{transform:none}.spot .menu #title{margin-top:28px}}
-@media(max-width:600px){#cards{top:37%;width:260px;gap:14px}#cards button{width:118px}.spot #cards{top:40%}.menu #title{transform:translateY(calc(-50% - 19vh)) scale(.72)}}
+@media(max-width:600px){#cards{top:37%;width:260px;gap:14px}#cards button{width:118px}.spot #cards{top:43%}.menu #title{transform:translateY(calc(-50% - 17vh)) scale(.72)}}
 @media(max-height:700px){#cards button{width:clamp(84px,10vw,112px)}}
 </style>
 <div id="spot"><div id="embed"></div></div>
@@ -233,7 +231,6 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
   <div id="lake"></div><canvas id="fw" aria-hidden="true"></canvas><div id="bank" aria-hidden="true"></div>
   <div id="title"><h1>Selamat Tahun Baru</h1><b>2027</b></div>
   <div id="cards"></div>
-  <div id="count" role="timer"></div>
   <div id="tune"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="now">Musik</span><button type="button" data-st="-1" aria-label="Lagu sebelumnya"><svg aria-hidden="true"><use href="#prv"/></svg></button><button id="play" data-pp type="button" aria-label="Putar atau jeda"></button><button type="button" data-st="1" aria-label="Lagu berikutnya"><svg aria-hidden="true"><use href="#nxt"/></svg></button></div>
 
 <style>
@@ -371,9 +368,6 @@ const calmNow=()=>$('stage').dataset.at!=='world'||window.covered||document.hidd
 const auto=()=>{if(!calmNow())rocket(R(.08,.92)*W,R(.08,.4)*H);setTimeout(auto,R(1100,2300))};auto();
 $('world').addEventListener('pointerdown',e=>{if(e.target.closest('button,#veil'))return;burst(e.clientX,Math.min(e.clientY,H*.55));if($('world').classList.contains('play'))$('world').classList.add('menu')});
 
-/* hitung mundur, memakai jam di perangkat yang membuka */
-const goal=new Date(2027,0,1);const tick=()=>{const d=goal-Date.now();if(d<=0){$('count').innerHTML='<div><b>2027</b>sudah tiba</div>';return}
- $('count').innerHTML=[[d/864e5,'hari'],[d/36e5%24,'jam'],[d/6e4%60,'menit'],[d/1e3%60,'detik']].map(([n,t])=>`<div><b>${String(Math.floor(n)).padStart(2,0)}</b>${t}</div>`).join('');setTimeout(tick,1000)};tick();
 
 /* ---- musik ---- */
 const mmss=t=>(t=Math.max(0,Math.floor(t||0)),Math.floor(t/60)+':'+String(t%60).padStart(2,0));
