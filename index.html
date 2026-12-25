@@ -224,7 +224,7 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
 #spot{position:absolute;z-index:3;top:14px;right:16px;width:300px;height:80px;border-radius:12px;opacity:0;visibility:hidden;transition:opacity .8s}#spot iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
 .spot #tune,.spot .prog{display:none}.spot[data-at=world] #spot{opacity:1;visibility:visible}.spot[data-at=world]:has(#veil.on) #spot:not(.in){opacity:0;visibility:hidden}#spot.in{position:fixed;right:auto;z-index:5;transition:none}#slot{height:80px;margin-top:16px}
 @media(max-width:900px){#spot{right:auto;left:50%;transform:translateX(-50%);width:min(340px,92vw)}#spot.in{transform:none}.spot .menu #title{margin-top:28px}}
-@media(max-width:600px){#cards{top:37%}.spot #cards{top:40%}.menu #title{transform:translateY(calc(-50% - 19vh)) scale(.72)}}
+@media(max-width:600px){#cards{top:37%;width:260px;gap:14px}#cards button{width:118px}.spot #cards{top:40%}.menu #title{transform:translateY(calc(-50% - 19vh)) scale(.72)}}
 @media(max-height:700px){#cards button{width:clamp(84px,10vw,112px)}}
 </style>
 <div id="spot"><div id="embed"></div></div>
@@ -268,18 +268,13 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
 .pics{align-items:start}.pics .frame{padding-bottom:12px;animation:rise 1.300s var(--soft) both}.pics .frame:hover{transform:none}
 .frame em{display:block;font:italic 500 19px/1.2 var(--ui);color:#39406a;padding-top:11px;text-align:center}
 #zoom{position:absolute;inset:0;z-index:6;background:#0c1126e6;display:grid;place-items:center;padding:16px;width:100%;border:0;animation:fade .6s}#zoom .frame{width:min(88%,66vh);--a:0deg;animation:rise 1s var(--soft)}@keyframes fade{from{opacity:0}}
-.bday{grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;gap:clamp(24px,4vw,48px)}.bday>div:first-child{text-align:center}.bday .pics{grid-template-columns:repeat(3,minmax(0,1fr))}
-#wax{display:block;width:min(100%,250px);margin:0 auto 18px;overflow:visible}#wax .lit{transition:opacity 1s}#wax.out .lit{opacity:0}
-#wax .fi{transform-box:fill-box;transform-origin:50% 100%;animation:flame 1.700s ease-in-out infinite alternate}@keyframes flame{0%{transform:scale(1,.95) skewX(-2deg)}50%{transform:scale(.93,1.070) skewX(2deg)}100%{transform:scale(1.030,1) skewX(-1deg)}}
-#wax .sm{opacity:0}#wax.out .sm{animation:smoke 3.500s ease-out}@keyframes smoke{0%{opacity:0;transform:none}20%{opacity:.7}100%{opacity:0;transform:translateY(-46px)}}
-#wish{min-height:3.200em;margin-top:16px;font-style:italic}
 #letter{font-size:clamp(20px,2.400vw,24px);line-height:1.75;max-width:58ch;margin:auto}#letter p{margin-bottom:.8em}#letter span{animation:ink 1.400s ease both}@keyframes ink{from{opacity:0}}#letter.all span{animation:none}#letter p:first-child{font:italic 600 clamp(30px,5vw,44px)/1.25 var(--se)}.ex{font-size:16px;font-style:italic;color:var(--dim)}
 .wow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px) minmax(0,1fr);gap:26px;align-items:center;text-align:center}
 .wow ul{list-style:none;padding:0;display:grid;gap:18px}.wow li{font:italic 600 clamp(22px,3vw,28px)/1.2 var(--se);animation:rise 1.500s var(--soft) both}.wow li:nth-child(3n+1){color:var(--rose)}.wow li:nth-child(3n+2){color:var(--blue)}.wow li:nth-child(3n){color:var(--gold)}
 .face{position:relative;margin:26px auto;width:100%}.face .shot{aspect-ratio:1;border-radius:50%;box-shadow:0 0 60px #f0a9c059}
 .ring{position:absolute;inset:-12%;animation:spin 70s linear infinite}.ring canvas{position:absolute;transform:translate(-50%,-50%)}
 #vow{position:relative;height:1.500em;font:italic 600 clamp(28px,4.600vw,42px)/1.4 var(--se);text-align:center}#vow span{position:absolute;inset:0;transition:opacity 1.600s;opacity:0;text-shadow:0 0 30px #f0a9c088}#vow span.on{opacity:1}
-@media(max-width:680px){.bday{grid-template-columns:minmax(0,1fr)}.pics,.bday .pics{grid-template-columns:repeat(2,minmax(0,1fr))}.wow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wow .face{grid-column:1/-1;grid-row:1;width:200px;margin:30px auto}.wow ul{gap:8px}.bday>div:first-child{padding-top:20px}}
+@media(max-width:680px){.pics{grid-template-columns:repeat(2,minmax(0,1fr))}.wow{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wow .face{grid-column:1/-1;grid-row:1;width:200px;margin:30px auto}.wow ul{gap:8px}}
 </style>
   <div id="veil"><div id="win" role="dialog" aria-label="Kado">
     <button id="shut" type="button" aria-label="Tutup"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.400" stroke-linecap="round"/></svg></button>
@@ -294,7 +289,6 @@ button.frame:hover{transform:rotate(0) translateY(-8px) scale(1.020);box-shadow:
 /* our memories: '' = bingkai kosong, jumlahnya bebas */
 const memories=Array(12).fill('');
 const outings=[{src:'',cap:'Jalan pertama kita'},{src:'',cap:'Makan enak berdua'},{src:'',cap:'Ketawa terus'},{src:'',cap:'Pulang kemalaman'}];
-const birthday=[{src:'',cap:'Hari spesialmu'},{src:'',cap:'Sebelum tiup lilin'},{src:'',cap:'Senyum favoritku'}];
 const portrait='';
 const words=['baik','lembut','sabar','hangat','kuat','manis','tulus','favoritku'];
 const vows=['Selamat tahun baru','Terima kasih sudah ada','Sampai jumpa di 2027'];
@@ -323,7 +317,7 @@ const go=k=>{$('stage').dataset.at=k;for(const l of document.querySelectorAll('.
 
 /* bunga dari pembuka dipakai lagi */
 const bloom=(i,size)=>{const a=window.flowerArt(),n=document.createElement('canvas'),p=Math.min(320,size*2|0);n.width=n.height=p;n.style.width=n.style.height=size+'px';const c=n.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(a[i%a.length],0,0,p,p);return n};
-const list=[['lagu',3,'Lagu'],['foto',0,'Foto'],['ultah',2,'Ulang tahun'],['surat',7,'Surat'],['kejutan',14,'Kejutan']];
+const list=[['lagu',3,'Lagu'],['foto',0,'Foto'],['surat',7,'Surat'],['kejutan',2,'Kejutan']];
 $('cards').innerHTML=list.map(([k,,t],i)=>`<button type="button" data-w="${k}" style="animation-delay:${.6+i*.16}s"><i></i>${t}</button>`).join('');
 setTimeout(()=>{const k=innerWidth<600?.62:1;$('posy').append(bloom(0,92));
  document.querySelectorAll('#cards i').forEach((e,i)=>e.replaceWith(bloom(list[i][1],150)));
@@ -427,7 +421,6 @@ const wire=()=>{document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=musi
 
 /* ---- isi kado ---- */
 const polas=(a,label)=>`<div class="pics">${a.map((p,i)=>`<button type="button" class="frame" style="animation-delay:${.4+i*.18}s" aria-label="Perbesar ${esc(p.cap)}">${shot(p,label+' '+(i+1),i)}<em>${esc(p.cap)}</em></button>`).join('')}</div>`;
-const candle=(x,y,i)=>`<ellipse class="lit" cx="${x}" cy="${y-24}" rx="58" ry="62" fill="url(#halo)"/><path d="M${x-7} ${y}q7-4 14 0V212h-14Z" fill="url(#waxg)"/><path d="M${x} ${y-1}v-8" stroke="#3a2c2c" stroke-width="1.600"/><g class="lit"><path class="fi" style="animation-delay:-${i*.6}s" d="M${x} ${y-44}q13 22 0 38-13-16 0-38Z" fill="url(#fire)"/></g><path class="sm" d="M${x} ${y-10}q-8-12 0-22t0-24" fill="none" stroke="#dfe4f5" stroke-width="1.500"/>`;
 let vow=0;
 const views={
  lagu:()=>[`<div class="pl"><div class="list rise"><div class="top"><div class="cover">${outings.slice(0,4).map((p,i)=>shot(p,'',i)).join('')}</div><div><h2>${esc(playlist.title)}</h2><p><b>untukmu</b>${esc(playlist.by)}, ${picks.length} lagu</p><div class="ctl"><button type="button" data-st="-1" aria-label="Lagu sebelumnya">${use('prv')}</button><button type="button" data-st="1" aria-label="Lagu berikutnya">${use('nxt')}</button><button type="button" class="pp" data-pp aria-label="Putar atau jeda"></button></div></div></div>
@@ -435,7 +428,6 @@ ${$('stage').classList.contains('spot')?'<div id="slot"></div>':''}<div class="p
   document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>music.pick(+b.dataset.song));wire();music.show();
   if($('slot'))requestAnimationFrame(dock);const run=()=>{if(!$('pfill'))return;const [t,d]=music.time();$('pfill').style.transform=`scaleX(${d?Math.min(1,t/d):0})`;requestAnimationFrame(run)};run()}],
  foto:()=>[`<div class="fill"><h2 class="rise">Tentang Kita Berdua</h2>${polas(outings,'Foto berdua')}</div>`],
- ultah:()=>[`<div class="fill bday"><div class="rise"><h2>Hari Ulang Tahunmu</h2><svg id="wax" viewBox="0 0 220 226" aria-hidden="true"><defs><radialGradient id="halo"><stop stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient><linearGradient id="fire" x2="0" y2="1"><stop stop-color="#ffb45e"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="waxg"><stop stop-color="#cbb7b4"/><stop offset=".35" stop-color="#fffaf3"/><stop offset="1" stop-color="#d9b5bd"/></linearGradient></defs>${candle(60,108,0)}${candle(110,76,1)}${candle(160,96,2)}<ellipse cx="110" cy="214" rx="92" ry="9" fill="#d9b36a"/><ellipse cx="110" cy="211" rx="92" ry="8" fill="#f0d79a"/><ellipse cx="110" cy="210" rx="82" ry="6" fill="#c79f56"/></svg><button class="btn" id="blow" type="button">Tiup lilinnya</button><p id="wish" aria-live="polite"></p></div>${polas(birthday,'Foto ultah')}</div>`,()=>{$('blow').onclick=()=>{const o=$('wax').classList.toggle('out');$('blow').textContent=o?'Nyalakan lagi':'Tiup lilinnya';$('wish').textContent=o?'Semoga semua harapanmu dikabulkan.':''}}],
  surat:()=>{let n=0;return[`<div class="fill"><div id="letter">${letter.split(/\n\s*\n/).map(p=>`<p>${p.split(/\s+/).map(w=>`<span style="animation-delay:${(.5+n++*.13).toFixed(2)}s">${esc(w)}</span>`).join(' ')}</p>`).join('')}<small class="ex">Teks contoh, nanti diganti dengan ucapanmu.</small></div></div>`,()=>{$('letter').onclick=()=>$('letter').classList.add('all')}]},
  kejutan:()=>{const li=(a,o)=>`<ul>${a.map((x,i)=>`<li style="animation-delay:${.7+(i*2+o)*.22}s">${esc(x)}</li>`).join('')}</ul>`;return[`<div class="fill"><div class="wow">${li(words.filter((_,i)=>i%2<1),0)}<div class="face rise"><div class="ring" id="ring"></div>${shot({src:portrait,cap:'Foto kamu'},'Foto favorit',1)}</div>${li(words.filter((_,i)=>i%2),1)}</div><p id="vow">${vows.map((v,i)=>`<span class="${i?'':'on'}">${esc(v)}</span>`).join('')}</p><p style="text-align:center"><button class="btn alt" id="redo" type="button">Ulangi dari awal</button></p></div>`,()=>{for(let i=0;i<16;i++){const n=bloom([0,3,14,2,15,1,7,5,16,9,0,13,2,3,14,1][i],innerWidth<680?54:76),a=i/16*6.2832;n.style.left=50+Math.cos(a)*42+'%';n.style.top=50+Math.sin(a)*42+'%';$('ring').append(n)}const id=++vow;let k=0;const turn=()=>{const s=$('vow')?.children;if(id!==vow||!s)return;s[k].classList.remove('on');k=(k+1)%s.length;s[k].classList.add('on');setTimeout(turn,4200)};setTimeout(turn,4200);$('redo').onclick=()=>{reset();playBloom()}}]}};
 let from=null,clean=0;
