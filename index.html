@@ -338,14 +338,12 @@ Selamat tahun baru 2027.
 Terima kasih sudah menemani tahun ini. Semoga tahun depan baik sama kamu, dan semoga masih banyak hari yang kita lewati bareng.
 
 Semua yang ada di sini aku buat untuk kamu.`;
-/* playlist: isi src (file lagu) supaya lagu itu diputar di halaman ini; tanpa src barisnya membuka Spotify */
+/* playlist: diputar lewat Spotify; kalau Spotify tidak termuat, barisnya membuka Spotify */
 const playlist={title:'FOR U',by:'dariku',link:'https://open.spotify.com/playlist/5yA4JieCxtiEX8jluF3UIF'};
 const picks=[{id:'0urpBLpcm6DOGzs86rcKd8',title:'Untuk Perempuan Yang Sedang Di Pelukan',by:'Payung Teduh',dur:342,src:''},{id:'7BqBn9nzAq8spo5e7cZ0dJ',title:'Just the Way You Are',by:'Bruno Mars',dur:220,src:''},{id:'6PqWdGIYq5xdLaa4zCZfRp',title:'Jatuh Suka',by:'Tulus',dur:235,src:''},{id:'0GfWxo8gFJKgQ96tBrq3qo',title:'Stuck',by:'LANY',dur:183,src:''},{id:'3hEfpBHxgieRLz4t3kLNEg',title:'About You',by:'The 1975',dur:326,src:''}];
-/* musik latar; from = mulai dari detik ke berapa */
-const bg={id:'0zB7FqXYqlcjYy2Zclz5r4',title:'i\'ve always loved you',by:'Arash Buana',dur:312,from:13,src:''};
-/* musik cadangan, dipakai selama belum ada file lagu */
-const tunes=[{title:'Auld Lang Syne',by:'Lagu tradisional',tune:'auld'},{title:'Canon in D',by:'Johann Pachelbel',tune:'canon'},{title:'Lampu Kota',by:'Nada orisinal',tune:'kota'}];
-let songs=picks.some(p=>p.src)?picks.filter(p=>p.src):tunes;
+/* musik latar: file di repositori ini, sudah dipotong mulai dari 0:13 */
+const bg={title:'i\'ve always loved you',by:'Arash Buana',src:'musik.mp3'};
+const songs=picks;
 /* =========================================================== */
 
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.random()*(b-a),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -471,53 +469,37 @@ $('world').addEventListener('pointerdown',e=>{if(e.target.closest('button,a,vide
 
 /* ---- musik ---- */
 const mmss=t=>(t=Math.max(0,Math.floor(t||0)),Math.floor(t/60)+':'+String(t%60).padStart(2,0));
-let music=(()=>{const list=songs;let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=n=>{const m=/^([A-G])(b?)(\d)$/.exec(n);return 440*2**((N[m[1]]-(m[2]?1:0)+(m[3]-4)*12-9)/12)};
- const seq=s=>s.trim().split(/\s+/).map(x=>{const [n,b]=x.split(':');return[n,+b||1]});
- const T={canon:{bpm:132,mel:seq('Gb5:4 E5:4 D5:4 Db5:4 B4:4 A4:4 B4:4 Db5:4 D5:2 Gb5:2 Db5:2 E5:2 B4:2 D5:2 A4:2 Db5:2 G4:2 B4:2 Gb4:2 A4:2 G4:2 B4:2 A4:2 Db5:2'),pre:0,ch:'D Aj Bm Fs G D G Aj D Aj Bm Fs G D G Aj'.split(' ')},auld:{bpm:104,lead:0,mel:seq('C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 D5 C5:1.5 A4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3'),pre:1,ch:['F C F Bb','F C Bb F','F C F Bb','F C Bb F'].join(' ').split(' ')},
-  kota:{bpm:126,mel:seq('G4 E4:.5 G4:.5 C5 B4 A4:1.5 G4:.5 E4:2 F4 A4:.5 C5:.5 E5 D5 B4:1.5 C5:.5 D5:2 E5 C5:.5 E5:.5 G5 E5 D5:1.5 B4:.5 G4:2 A4 C5:.5 D5:.5 E5 D5 C5:4'),pre:0,ch:'C A F G C G F C'.split(' ')}};
- const chord={D:['D3','Gb3','A3'],Aj:['A2','Db3','E3'],Bm:['B2','D3','Gb3'],Fs:['Gb2','A2','Db3'],F:['F3','A3','C4'],C:['C3','E3','G3'],Bb:['Bb2','D3','F3'],G:['G2','B2','D3'],A:['A2','C3','E3']};
- /* bunyi kotak musik: sinus dengan gema yang meluruh halus */
- const bell=(f,t,v,len)=>{for(const [k,g0] of [[1,1],[2,.28],[4,.07]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*g0,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len/k**.4);o.connect(g).connect(out);o.start(t);o.stop(t+len)}};
- /* tiap nada dimainkan dua putaran, lalu lanjut ke lagu berikutnya */
- const len=i=>{const s=list[i];if(s.src)return s.dur||0;const k=T[s.tune];return 2*Math.max(k.mel.reduce((a,x)=>a+x[1],0),k.ch.length*4)*60/k.bpm};
- const loopTune=(id,k,t0,pass=1)=>{if(id!==run)return;const b=60/k.bpm;let t=t0;for(const [n,l] of k.mel){bell(hz(n)*2,t,.2,1.7);t+=l*b}
-  k.ch.forEach((q,i)=>[0,1,2,1].forEach((x,j)=>bell(hz(chord[q][x])*2,t0+(k.pre+i*4+j)*b,.085,1.3)));const end=t0+Math.max(t-t0,k.ch.length*4*b);
-  const wait=()=>{if(id!==run)return;if(pass>1){if(ctx.currentTime>end)return start((at+1)%list.length)}else if(ctx.currentTime>end-.6)return loopTune(id,k,end,2);setTimeout(wait,150)};wait()};
- const show=()=>{$('now').textContent=list[at].title;$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',songs===list&&+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=list[at].title+', versi kotak musik'};
- const start=i=>{run++;at=i;if(file){file.pause();file=null}try{if(out){out.gain.value=0;out.disconnect();out=null}
-   if(list[i].src){file=new Audio(list[i].src);file.onended=()=>start((at+1)%list.length);file.onloadedmetadata=()=>{list[i].dur=file.duration;show()};file.play().catch(()=>{on=false;show()})}
-   else{ctx||=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);begun=ctx.currentTime+.12;loopTune(run,T[list[i].tune],begun)}on=true}catch{on=false}show()};
- const toggle=()=>{if(!ctx&&!file)return start(at);on=!on;if(file)on?file.play():file.pause();else on?ctx.resume():ctx.suspend();show()};
- document.addEventListener('visibilitychange',()=>{if(on&&!file&&ctx)document.hidden?ctx.suspend():ctx.resume()});
- const time=()=>[file?file.currentTime:ctx&&begun?Math.max(0,ctx.currentTime-begun):0,file?file.duration||0:len(at)];
- return{prime:()=>{try{ctx||=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended'&&!on)ctx.resume()}catch{}},start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+list.length)%list.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
-/* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Kalau Spotify tidak bisa dimuat, nada kotak musik tetap dipakai ---- */
-const link=API=>API.createController($('embed'),{uri:'spotify:track:'+bg.id,width:'100%',height:80},c=>{
- let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0,pos0=0,fb=false,upd=0;const id=()=>'spotify:track:'+songs[at].id;
- const show=()=>{if(fb)return old.show();$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by;$('now').textContent=songs[at].title};
- const load=()=>{const f=songs[at].from||0;cue=f;was0=null;(c.loadEntity||c.loadUri).call(c,id(),false,f)};
- /* cuplikan habis (belum login Spotify): nada kotak musik menyambung supaya tidak sunyi */
- const ended=()=>{if(fb)return;on=false;fb=true;$('stage').classList.add('fb');old.start(0)};
- const back=()=>{if(!fb)return;fb=false;$('stage').classList.remove('fb');if($('stage').classList.contains('playing'))old.toggle()};
+const home=(()=>{const a=new Audio(bg.src);a.loop=true;a.preload='auto';let on=false,live=false,held=false;
+ const show=()=>{$('now').textContent=bg.title;$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',false));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=bg.title+', '+bg.by};
+ const play=()=>{on=true;a.play().then(()=>{live=true},()=>{on=!a.paused;if(music.show===show||music.bg?.())show()});show()},stop=()=>{on=false;a.pause()};
+ a.addEventListener('playing',()=>{live=true});
+ /* berhenti sementara kalau tab atau aplikasinya ditinggal */
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){held=on&&!a.paused;if(held)a.pause()}else if(held){held=false;a.play().catch(()=>{})}});
+ return{play,stop,show,on:()=>on,begin:()=>{if(!live)play()},toggle:()=>{if(on)stop();else play();show()},start:play,step:()=>{a.currentTime=0;play()},pick(){},time:()=>[a.currentTime,a.duration||0]}})();
+let music=home;
+
+/* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Musik latar tetap dari file sendiri ---- */
+const link=API=>API.createController($('embed'),{uri:'spotify:track:'+picks[0].id,width:'100%',height:80},c=>{
+ let at=0,on=false,pos=0,len=0,seen=0,moved=0,pos0=0,fb=true,upd=0;const id=()=>'spotify:track:'+songs[at].id;
+ const show=()=>{if(fb)return home.show();$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by;$('now').textContent=songs[at].title};
+ const load=()=>(c.loadEntity||c.loadUri).call(c,id());
+ /* fb = musik latar yang memegang kendali; Spotify mengambil alih saat lagu playlist dipilih */
+ const ended=()=>{if(fb)return;on=false;fb=true;$('stage').classList.add('fb');home.play()};
+ const back=()=>{if(!fb)return;fb=false;$('stage').classList.remove('fb');home.stop()};
  setInterval(()=>{if(on&&len&&len<60&&pos>=len-4&&Date.now()-upd>2500)ended()},1000);
  const start=i=>{back();at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();load();c.play();show()};
- c.addListener('playback_update',({data:d})=>{const L=len;pos=d.position/1000;len=d.duration/1000||L;const was=on,gone=pos0;on=!d.isPaused;pos0=pos;upd=Date.now();if(fb){if(!on)return;back()}if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
-  /* pastikan mulai dari detik yang diminta; cuplikan 30 detik tetap dari awal */
-  if(on&&cue&&len){const f=cue;cue=0;if(len<60){if(pos>f-3)c.seek(0)}else if(pos<f-1)c.seek(f)}
-  
+ c.addListener('playback_update',({data:d})=>{const L=len;pos=d.position/1000;len=d.duration/1000||L;const was=on,gone=pos0;on=!d.isPaused;pos0=pos;upd=Date.now();if(fb){if(!on)return;back()}if(on)seen=1;
   if(was&&!on&&len&&len<60&&(pos>=len-2||gone>=len-2)){ended();return}
-  if(was&&!on&&len&&(pos>=len-.6||gone>=len-1.6)&&Date.now()-moved>3000){moved=Date.now();start(at+1);return}
+  if(was&&!on&&len&&(pos>=len-.6||gone>=len-1.6)&&Date.now()-moved>3000){moved=Date.now();at+1<songs.length?start(at+1):ended();return}
   if(was!==on)show()});
- /* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
- const begin=()=>{if(live||Date.now()-tried<2500)return;tried=Date.now();c.play()};
- c.addListener('ready',()=>{if(once)return;once=1;load();c.play()});
- const old=music;songs=[bg,...picks];if(document.querySelector('#stage.playing'))old.toggle();
- music={start,begin,toggle:()=>fb?old.toggle():seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>fb?old.step(n):start(at+n),pick:i=>i===at&&seen&&!fb?c.togglePlay():start(i),prime:old.prime};
- $('stage').classList.add('spot');wire();show();if(window.opened)music.begin()});
+ music={start,begin:home.begin,toggle:()=>fb?home.toggle():c.togglePlay(),show,time:()=>[pos,len||songs[at].dur],step:n=>start(fb?(n>0?0:-1):at+n),pick:i=>i===at&&seen&&!fb?c.togglePlay():start(i),bg:()=>fb,rest:()=>{if(!fb&&!on)ended()}};
+ $('stage').classList.add('spot','fb');wire();show()});
 window.onSpotifyIframeApiReady=link;{const t=document.createElement('script');t.src='https://open.spotify.com/embed/iframe-api/v1';t.async=true;document.body.append(t)}
-for(const k of ['pointerup','click','keydown'])addEventListener(k,()=>{window.opened=1;if($('stage').classList.contains('spot')){music.begin();music.prime()}},true);
+for(const k of ['pointerup','click','keydown'])addEventListener(k,()=>home.begin(),true);
+/* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
+home.begin();
 /* kotak pemutar menempel di pojok, dan pindah ke dalam kartu saat playlist dibuka */
-let since=0;const dock=()=>{const b=$('spot'),t=$('slot'),k=$('deck');if(t&&$('veil').classList.contains('on')){since||=Date.now();
+let since=0;const dock=()=>{const b=$('spot'),t=$('slot'),k=$('deck');if(k&&$('stage').classList.contains('fb'))k.classList.remove('sp');if(t&&$('veil').classList.contains('on')){since||=Date.now();
  /* piringan berubah jadi pemutar Spotify begitu lagunya diputar, dan tetap begitu saat dijeda */
  if(!k.classList.contains('sp')&&Date.now()-since>1500&&$('stage').classList.contains('playing')&&!$('stage').classList.contains('fb'))k.classList.add('sp');
  const r=t.getBoundingClientRect(),q=$('body').getBoundingClientRect(),cut=Math.max(0,q.top-r.top),low=Math.max(0,r.bottom-q.bottom);b.className='in'+(k.classList.contains('sp')?' go':'');b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${cut}px 0 ${low}px round 14px)`;requestAnimationFrame(dock)}else{since=0;b.className='';b.style.cssText=''}};
@@ -532,7 +514,7 @@ const polas=(a,label)=>`<div class="pics">${a.map((p,i)=>`<button type="button" 
 let vow=0;
 const views={
  lagu:()=>[`<div class="pl"><div class="list rise"><div class="top"><div class="cover">${outings.slice(0,4).map((p,i)=>shot(p,'',i)).join('')}</div><div><h2>${esc(playlist.title)}</h2><p><b>untukmu</b>${esc(playlist.by)}, ${picks.length} lagu</p><div class="ctl"><button type="button" data-st="-1" aria-label="Lagu sebelumnya">${use('prv')}</button><button type="button" data-st="1" aria-label="Lagu berikutnya">${use('nxt')}</button><button type="button" class="pp" data-pp aria-label="Putar atau jeda"></button></div></div></div>
-<div class="prog"><i id="pfill"></i></div><ol class="rows">${picks.map((s,i)=>{const n=songs.indexOf(s),t=n<0?'a':'button',at=n<0?`href="${esc(playlist.link)}" target="_blank" rel="noopener"`:`type="button" data-song="${n}"`;return `<li><${t} class="row" ${at}><span class="no"><span>${i+1}</span><span class="eq"><i></i><i></i><i></i></span></span><span><strong>${esc(s.title)}</strong><small>${esc(s.by)}</small></span><time>${mmss(s.dur)}</time></${t}></li>`}).join('')}</ol>${songs===tunes?'<p class="acts">Diiringi <span id="with"></span></p>':songs[0]===bg?'<p class="acts">Sedang diputar: <span id="with"></span></p>':''}${playlist.link?`<p class="acts"><a class="sp" href="${esc(playlist.link)}" target="_blank" rel="noopener">Buka di Spotify</a></p>`:''}</div><div class="deck rise" id="deck" style="animation-delay:.25s">${use('vinyl','disc')}${$('stage').classList.contains('spot')?'<div id="slot"></div>':''}</div></div>`,()=>{
+<div class="prog"><i id="pfill"></i></div><ol class="rows">${picks.map((s,i)=>{const n=songs.indexOf(s),t=n<0?'a':'button',at=n<0?`href="${esc(playlist.link)}" target="_blank" rel="noopener"`:`type="button" data-song="${n}"`;return `<li><${t} class="row" ${at}><span class="no"><span>${i+1}</span><span class="eq"><i></i><i></i><i></i></span></span><span><strong>${esc(s.title)}</strong><small>${esc(s.by)}</small></span><time>${mmss(s.dur)}</time></${t}></li>`}).join('')}</ol><p class="acts">Sedang diputar: <span id="with"></span></p>${playlist.link?`<p class="acts"><a class="sp" href="${esc(playlist.link)}" target="_blank" rel="noopener">Buka di Spotify</a></p>`:''}</div><div class="deck rise" id="deck" style="animation-delay:.25s">${use('vinyl','disc')}${$('stage').classList.contains('spot')?'<div id="slot"></div>':''}</div></div>`,()=>{
   document.querySelectorAll('[data-song]').forEach(b=>b.onclick=()=>music.pick(+b.dataset.song));wire();music.show();
   if($('slot'))requestAnimationFrame(dock);const run=()=>{if(!$('pfill'))return;const [t,d]=music.time();$('pfill').style.transform=`scaleX(${d?Math.min(1,t/d):0})`;requestAnimationFrame(run)};run()}],
  foto:()=>[`<div class="fill"><div class="rise"><h2>Tentang Kita Berdua</h2><p class="hint">Ketuk fotonya, ada cerita di baliknya.</p></div>${polas(outings,'Foto berdua')}</div>`],
@@ -558,7 +540,7 @@ const launch=v=>{from=null;shut();landed();const w=$('world'),q=$('sky');w.class
   $('back2').onclick=landed;$('redo').onclick=()=>{landed();reset();playBloom()};if($('pesan'))$('pesan').onplay=()=>{if($('stage').classList.contains('playing'))music.toggle()}},900)},16400*T)};
 let from=null,clean=0;
 const show=(k,b)=>{const [html,after]=views[k]();clearTimeout(clean);from=b;$('body').innerHTML=html;$('body').scrollTop=0;$('win').setAttribute('aria-label',b.textContent);$('veil').classList.add('on');after?.();$('body').querySelectorAll('.pics .frame').forEach((s,i)=>s.onclick=()=>flip(s,outings[i],i,'Foto berdua '+(i+1)));$('shut').focus({preventScroll:true})};
-const shut=()=>{$('zoom')?.remove();$('slot')?.remove();if(!$('veil').classList.contains('on'))return;vow++;$('veil').classList.remove('on');clean=setTimeout(()=>$('body').innerHTML='',750);from?.focus({preventScroll:true})};
+const shut=()=>{$('zoom')?.remove();$('slot')?.remove();if(!$('veil').classList.contains('on'))return;vow++;music.rest?.();$('veil').classList.remove('on');clean=setTimeout(()=>$('body').innerHTML='',750);from?.focus({preventScroll:true})};
 $('shut').onclick=shut;$('veil').onclick=e=>{if(e.target===$('veil'))shut()};
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom')?($('zoom').end||(()=>$('zoom').click()))():shut()});
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>show(b.dataset.w,b));
