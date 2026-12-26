@@ -254,6 +254,7 @@ a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:no
 @media(max-width:900px){#spot{right:auto;left:50%;transform:translateX(-50%);width:min(340px,92vw)}#spot.in{transform:none}.spot .menu #title{margin-top:28px}}
 @media(max-width:680px){.spot .deck{height:200px;width:200px;transition:width .9s var(--soft),height .9s var(--soft),background .8s}.spot .deck.sp{width:100%;max-width:none;height:152px;margin-top:64px}.spot .deck.sp .disc{left:50%;width:176px;height:176px;margin-left:-88px;top:-50px;translate:none;scale:.82}}
 @media(max-width:600px){#cards{top:37%;width:260px;gap:14px}#cards button{width:118px}.spot #cards{top:43%}.menu #title{transform:translateY(calc(-50% - 17vh)) scale(.72)}}
+.fb[data-at=world] #spot:not(.in){opacity:0!important;pointer-events:none}.spot.fb #tune{display:flex}
 @media(max-width:680px){.spot[data-at=world] #spot:not(.in){opacity:0!important;visibility:visible;pointer-events:none;z-index:0}.spot #tune{display:flex}.spot .menu #title{margin-top:0}.spot #cards,#cards{top:39%}#petal{transition:opacity 1.5s}.menu #petal{opacity:.55}#cards button{background:linear-gradient(#343c69f0,#1d2446f0)}}
 #cards button{background:linear-gradient(#39416fd9,#1d2446d9)}
 @media(max-height:700px){#cards button{width:clamp(84px,10vw,112px)}}
@@ -470,7 +471,7 @@ $('world').addEventListener('pointerdown',e=>{if(e.target.closest('button,a,vide
 
 /* ---- musik ---- */
 const mmss=t=>(t=Math.max(0,Math.floor(t||0)),Math.floor(t/60)+':'+String(t%60).padStart(2,0));
-let music=(()=>{let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=n=>{const m=/^([A-G])(b?)(\d)$/.exec(n);return 440*2**((N[m[1]]-(m[2]?1:0)+(m[3]-4)*12-9)/12)};
+let music=(()=>{const list=songs;let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=n=>{const m=/^([A-G])(b?)(\d)$/.exec(n);return 440*2**((N[m[1]]-(m[2]?1:0)+(m[3]-4)*12-9)/12)};
  const seq=s=>s.trim().split(/\s+/).map(x=>{const [n,b]=x.split(':');return[n,+b||1]});
  const T={canon:{bpm:132,mel:seq('Gb5:4 E5:4 D5:4 Db5:4 B4:4 A4:4 B4:4 Db5:4 D5:2 Gb5:2 Db5:2 E5:2 B4:2 D5:2 A4:2 Db5:2 G4:2 B4:2 Gb4:2 A4:2 G4:2 B4:2 A4:2 Db5:2'),pre:0,ch:'D Aj Bm Fs G D G Aj D Aj Bm Fs G D G Aj'.split(' ')},auld:{bpm:104,lead:0,mel:seq('C4 F4:1.5 F4:.5 F4 A4 G4:1.5 F4:.5 G4 A4 F4:1.5 F4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 D5 C5:1.5 A4:.5 A4 C5 D5:3 D5 C5:1.5 A4:.5 A4 F4 G4:1.5 F4:.5 G4 A4 F4:1.5 D4:.5 D4 C4 F4:3'),pre:1,ch:['F C F Bb','F C Bb F','F C F Bb','F C Bb F'].join(' ').split(' ')},
   kota:{bpm:126,mel:seq('G4 E4:.5 G4:.5 C5 B4 A4:1.5 G4:.5 E4:2 F4 A4:.5 C5:.5 E5 D5 B4:1.5 C5:.5 D5:2 E5 C5:.5 E5:.5 G5 E5 D5:1.5 B4:.5 G4:2 A4 C5:.5 D5:.5 E5 D5 C5:4'),pre:0,ch:'C A F G C G F C'.split(' ')}};
@@ -478,42 +479,47 @@ let music=(()=>{let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D
  /* bunyi kotak musik: sinus dengan gema yang meluruh halus */
  const bell=(f,t,v,len)=>{for(const [k,g0] of [[1,1],[2,.28],[4,.07]]){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*g0,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len/k**.4);o.connect(g).connect(out);o.start(t);o.stop(t+len)}};
  /* tiap nada dimainkan dua putaran, lalu lanjut ke lagu berikutnya */
- const len=i=>{const s=songs[i];if(s.src)return s.dur||0;const k=T[s.tune];return 2*Math.max(k.mel.reduce((a,x)=>a+x[1],0),k.ch.length*4)*60/k.bpm};
+ const len=i=>{const s=list[i];if(s.src)return s.dur||0;const k=T[s.tune];return 2*Math.max(k.mel.reduce((a,x)=>a+x[1],0),k.ch.length*4)*60/k.bpm};
  const loopTune=(id,k,t0,pass=1)=>{if(id!==run)return;const b=60/k.bpm;let t=t0;for(const [n,l] of k.mel){bell(hz(n)*2,t,.2,1.7);t+=l*b}
   k.ch.forEach((q,i)=>[0,1,2,1].forEach((x,j)=>bell(hz(chord[q][x])*2,t0+(k.pre+i*4+j)*b,.085,1.3)));const end=t0+Math.max(t-t0,k.ch.length*4*b);
-  const wait=()=>{if(id!==run)return;if(pass>1){if(ctx.currentTime>end)return start((at+1)%songs.length)}else if(ctx.currentTime>end-.6)return loopTune(id,k,end,2);setTimeout(wait,150)};wait()};
- const show=()=>{$('now').textContent=songs[at].title;$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+' versi kotak musik'};
+  const wait=()=>{if(id!==run)return;if(pass>1){if(ctx.currentTime>end)return start((at+1)%list.length)}else if(ctx.currentTime>end-.6)return loopTune(id,k,end,2);setTimeout(wait,150)};wait()};
+ const show=()=>{$('now').textContent=list[at].title;$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',songs===list&&+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=list[at].title+', versi kotak musik'};
  const start=i=>{run++;at=i;if(file){file.pause();file=null}try{if(out){out.gain.value=0;out.disconnect();out=null}
-   if(songs[i].src){file=new Audio(songs[i].src);file.onended=()=>start((at+1)%songs.length);file.onloadedmetadata=()=>{songs[i].dur=file.duration;show()};file.play().catch(()=>{on=false;show()})}
-   else{ctx||=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);begun=ctx.currentTime+.12;loopTune(run,T[songs[i].tune],begun)}on=true}catch{on=false}show()};
+   if(list[i].src){file=new Audio(list[i].src);file.onended=()=>start((at+1)%list.length);file.onloadedmetadata=()=>{list[i].dur=file.duration;show()};file.play().catch(()=>{on=false;show()})}
+   else{ctx||=new (window.AudioContext||window.webkitAudioContext)();ctx.resume();out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);begun=ctx.currentTime+.12;loopTune(run,T[list[i].tune],begun)}on=true}catch{on=false}show()};
  const toggle=()=>{if(!ctx&&!file)return start(at);on=!on;if(file)on?file.play():file.pause();else on?ctx.resume():ctx.suspend();show()};
  document.addEventListener('visibilitychange',()=>{if(on&&!file&&ctx)document.hidden?ctx.suspend():ctx.resume()});
  const time=()=>[file?file.currentTime:ctx&&begun?Math.max(0,ctx.currentTime-begun):0,file?file.duration||0:len(at)];
- return{start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+songs.length)%songs.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
+ return{prime:()=>{try{ctx||=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended'&&!on)ctx.resume()}catch{}},start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+list.length)%list.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
 /* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Kalau Spotify tidak bisa dimuat, nada kotak musik tetap dipakai ---- */
 const link=API=>API.createController($('embed'),{uri:'spotify:track:'+bg.id,width:'100%',height:80},c=>{
- let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0,pos0=0;const id=()=>'spotify:track:'+songs[at].id;
- const show=()=>{$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by;$('now').textContent=songs[at].title};
+ let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0,pos0=0,fb=false,upd=0;const id=()=>'spotify:track:'+songs[at].id;
+ const show=()=>{if(fb)return old.show();$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by;$('now').textContent=songs[at].title};
  const load=()=>{const f=songs[at].from||0;cue=f;was0=null;(c.loadEntity||c.loadUri).call(c,id(),false,f)};
- const start=i=>{at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();load();c.play();show()};
- c.addListener('playback_update',({data:d})=>{const L=len;pos=d.position/1000;len=d.duration/1000||L;const was=on,gone=pos0;on=!d.isPaused;pos0=pos;if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
+ /* cuplikan habis (belum login Spotify): nada kotak musik menyambung supaya tidak sunyi */
+ const ended=()=>{if(fb)return;on=false;fb=true;$('stage').classList.add('fb');old.start(0)};
+ const back=()=>{if(!fb)return;fb=false;$('stage').classList.remove('fb');if($('stage').classList.contains('playing'))old.toggle()};
+ setInterval(()=>{if(on&&len&&len<60&&pos>=len-4&&Date.now()-upd>2500)ended()},1000);
+ const start=i=>{back();at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();load();c.play();show()};
+ c.addListener('playback_update',({data:d})=>{const L=len;pos=d.position/1000;len=d.duration/1000||L;const was=on,gone=pos0;on=!d.isPaused;pos0=pos;upd=Date.now();if(fb){if(!on)return;back()}if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
   /* pastikan mulai dari detik yang diminta; cuplikan 30 detik tetap dari awal */
   if(on&&cue&&len){const f=cue;cue=0;if(len<60){if(pos>f-3)c.seek(0)}else if(pos<f-1)c.seek(f)}
   
-  if(was&&!on&&len&&(pos>=len-.6||gone>=len-1.6)&&Date.now()-moved>3000){moved=Date.now();start(len<60?at:at+1);return}
+  if(was&&!on&&len&&len<60&&(pos>=len-2||gone>=len-2)){ended();return}
+  if(was&&!on&&len&&(pos>=len-.6||gone>=len-1.6)&&Date.now()-moved>3000){moved=Date.now();start(at+1);return}
   if(was!==on)show()});
  /* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
  const begin=()=>{if(live||Date.now()-tried<2500)return;tried=Date.now();c.play()};
  c.addListener('ready',()=>{if(once)return;once=1;load();c.play()});
  const old=music;songs=[bg,...picks];if(document.querySelector('#stage.playing'))old.toggle();
- music={start,begin,toggle:()=>seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>start(at+n),pick:i=>i===at&&seen?c.togglePlay():start(i)};
+ music={start,begin,toggle:()=>fb?old.toggle():seen?c.togglePlay():c.play(),show,time:()=>[pos,len||songs[at].dur],step:n=>fb?old.step(n):start(at+n),pick:i=>i===at&&seen&&!fb?c.togglePlay():start(i),prime:old.prime};
  $('stage').classList.add('spot');wire();show();if(window.opened)music.begin()});
 window.onSpotifyIframeApiReady=link;{const t=document.createElement('script');t.src='https://open.spotify.com/embed/iframe-api/v1';t.async=true;document.body.append(t)}
-for(const k of ['pointerup','click','keydown'])addEventListener(k,()=>{window.opened=1;if($('stage').classList.contains('spot'))music.begin()},true);
+for(const k of ['pointerup','click','keydown'])addEventListener(k,()=>{window.opened=1;if($('stage').classList.contains('spot')){music.begin();music.prime()}},true);
 /* kotak pemutar menempel di pojok, dan pindah ke dalam kartu saat playlist dibuka */
 let since=0;const dock=()=>{const b=$('spot'),t=$('slot'),k=$('deck');if(t&&$('veil').classList.contains('on')){since||=Date.now();
  /* piringan berubah jadi pemutar Spotify begitu lagunya diputar, dan tetap begitu saat dijeda */
- if(!k.classList.contains('sp')&&Date.now()-since>1500&&$('stage').classList.contains('playing'))k.classList.add('sp');
+ if(!k.classList.contains('sp')&&Date.now()-since>1500&&$('stage').classList.contains('playing')&&!$('stage').classList.contains('fb'))k.classList.add('sp');
  const r=t.getBoundingClientRect(),q=$('body').getBoundingClientRect(),cut=Math.max(0,q.top-r.top),low=Math.max(0,r.bottom-q.bottom);b.className='in'+(k.classList.contains('sp')?' go':'');b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;clip-path:inset(${cut}px 0 ${low}px round 14px)`;requestAnimationFrame(dock)}else{since=0;b.className='';b.style.cssText=''}};
 const wire=()=>{document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=music.toggle);document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>music.step(+b.dataset.st))};wire();music.show();
 
