@@ -254,6 +254,8 @@ a.btn{display:inline-flex;align-items:center;color:var(--ink);text-decoration:no
 @media(max-width:900px){#spot{right:auto;left:50%;transform:translateX(-50%);width:min(340px,92vw)}#spot.in{transform:none}.spot .menu #title{margin-top:28px}}
 @media(max-width:680px){.spot .deck{height:200px;width:200px;transition:width .9s var(--soft),height .9s var(--soft),background .8s}.spot .deck.sp{width:100%;max-width:none;height:152px;margin-top:64px}.spot .deck.sp .disc{left:50%;width:176px;height:176px;margin-left:-88px;top:-50px;translate:none;scale:.82}}
 @media(max-width:600px){#cards{top:37%;width:260px;gap:14px}#cards button{width:118px}.spot #cards{top:43%}.menu #title{transform:translateY(calc(-50% - 17vh)) scale(.72)}}
+@media(max-width:680px){.spot[data-at=world] #spot:not(.in){opacity:0!important;visibility:visible;pointer-events:none;z-index:0}.spot #tune{display:flex}.spot .menu #title{margin-top:0}.spot #cards,#cards{top:39%}#petal{transition:opacity 1.5s}.menu #petal{opacity:.55}#cards button{background:linear-gradient(#343c69f0,#1d2446f0)}}
+#cards button{background:linear-gradient(#39416fd9,#1d2446d9)}
 @media(max-height:700px){#cards button{width:clamp(84px,10vw,112px)}}
 </style>
 <div id="spot"><div id="embed"></div></div>
@@ -399,7 +401,7 @@ const level=v=>$('track').style.setProperty('--v',v);
 $('load').onclick=()=>{if($('load').disabled)return;$('load').disabled=true;setTimeout(leaves,350);$('load').style.opacity=0;music.begin();later(()=>$('year').classList.add('now'),calm?0:1300);let t0;const f=n=>{t0??=n;const u=Math.min(1,(n-t0)/(calm?1:3000));level(u*u*(3-2*u));u<1?requestAnimationFrame(f):later(enter,350)};requestAnimationFrame(f)};
 {const h=document.querySelector('#title h1'),t=h.textContent;h.setAttribute('aria-label',t);h.innerHTML=t.split(' ').map((w,k,a)=>{const o=a.slice(0,k).join(' ').length+k;return '<i style="display:inline-block;white-space:nowrap;font-style:inherit">'+[...w].map((x,i)=>`<span aria-hidden="true" style="--n:${o+i}">${x}</span>`).join('')+'</i>'}).join(' ')}
 /* pertunjukan: cahaya naik, meledak jadi bunga dan percikan, percikan membentuk 2027, lalu rentetan kembang api */
-const enter=()=>{go('world');fit();$('world').classList.add('play');if(calm){$('world').classList.add('menu');return}
+let began=0;const enter=()=>{began=performance.now();go('world');fit();$('world').classList.add('play');if(calm){$('world').classList.add('menu');return}
  plot();const cx=W/2,cy=H*.44,at=(t,f)=>later(f,t*1000),S=(x,y,k,z=1)=>rocket(W*x,H*y,k,z);
  at(.3,()=>{sp.push({x:cx,y:Y,to:cy,T:1050,fat:1,boom:()=>{form();burst(cx,cy,'ring',1.5);shower(cx,cy,1)}});wake()});
  at(3.1,()=>{jets=performance.now()+6200;wake()});
@@ -454,16 +456,16 @@ function tickFw(n){const raw=last?n-last:16,dt=Math.min(.05,raw/1000),keep=[],no
 const pc=$('petal'),pg=pc.getContext('2d');let fall=[],leaf=null,fly=false,pl=0;
 const leaves=()=>leaf||=[...[['#dc8ea7','#fbe3e9'],['#efc2c3','#fff6f3'],['#87a5d2','#e4edf9'],['#e9c672','#fdf4d6'],['#f1eef2','#ffffff']].map(([a,b])=>{const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d'),f=g.createLinearGradient(0,62,0,4);f.addColorStop(0,a);f.addColorStop(1,b);g.fillStyle=f;g.beginPath();g.moveTo(32,62);g.bezierCurveTo(2,44,6,8,28,5);g.quadraticCurveTo(32,11,36,5);g.bezierCurveTo(58,8,62,44,32,62);g.fill();g.strokeStyle=a;g.globalAlpha=.45;g.beginPath();g.moveTo(32,60);g.quadraticCurveTo(29,34,32,14);g.stroke();return o}),...[0,3,14,2,7,15,9,1].map(i=>bloom(i,60))];
 const drift=(o={})=>({x:R(0,W),y:-50,vx:R(-12,12),vy:R(34,64),i:R(0,5)|0,s:R(15,27),a:R(0,6),w:R(-1.2,1.2),f:R(0,6),fs:R(1.2,2.6),l:1,...o});
-const shower=(x,y,k)=>{if(calm)return;leaves();const d=Math.min(devicePixelRatio||1,1.5);if(pc.width!==(W*d|0)){pc.width=W*d;pc.height=H*d}const n=Math.round(150*k*(fine>.5?1:.55)),VX=W*1.2,VY=H*1.05;
- for(let i=0;i<n;i++){const a=i*2.39996,s=Math.sqrt((i+3)/n)*R(.8,1.15),b=i%5===0;fall.push(drift({x,y,vx:Math.cos(a)*s*VX,vy:Math.sin(a)*s*VY-60,i:b?5+(R(0,8)|0):R(0,5)|0,s:b?R(38,74)*(W<700?.7:1):R(16,30),born:1}))}if(!fly){fly=true;pl=0;requestAnimationFrame(rain)}};
+const shower=(x,y,k)=>{if(calm)return;leaves();const d=Math.min(devicePixelRatio||1,1.5);if(pc.width!==(W*d|0)){pc.width=W*d;pc.height=H*d}const n=Math.round(150*k*(W<700?.4:fine>.5?1:.55)),VX=W*1.2,VY=H*1.05;
+ for(let i=0;i<n;i++){const a=i*2.39996,s=Math.sqrt((i+3)/n)*R(.8,1.15),b=i%5===0;fall.push(drift({x,y,vx:Math.cos(a)*s*VX,vy:Math.sin(a)*s*VY-60,i:b?5+(R(0,8)|0):R(0,5)|0,s:b?R(38,74)*(W<700?.55:1):R(16,30)*(W<700?.75:1),born:1}))}if(!fly){fly=true;pl=0;requestAnimationFrame(rain)}};
 function rain(n){const dt=Math.min(.034,pl?(n-pl)/1000:.016);pl=n;const d=pc.width/W;if($('stage').dataset.at!=='world'){fall=[];fly=false;pg.clearRect(0,0,pc.width,pc.height);return}
- if(fall.length<(W<700?14:24)&&Math.random()<.06)fall.push(drift());pg.setTransform(d,0,0,d,0,0);pg.clearRect(0,0,W,H);const quiet=$('veil').classList.contains('on');
+ if(fall.length<(W<700?8:24)&&Math.random()<.06)fall.push(drift());pg.setTransform(d,0,0,d,0,0);pg.clearRect(0,0,W,H);const quiet=$('veil').classList.contains('on');
  fall=fall.filter(p=>{const f=Math.pow(.13,dt);p.vx=p.vx*f+Math.sin(n*.0011+p.f)*16*dt*8;p.vy=p.vy*f+(46+p.s*.5)*(1-f);p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.w*dt;p.f+=p.fs*dt;if(p.y>H+60)return false;
   if(!quiet){pg.save();pg.translate(p.x,p.y);pg.rotate(p.a);const big=p.i>4;pg.scale(big?1:Math.cos(p.f)*.85+.15*Math.sign(Math.cos(p.f)||1),big?1:.9);pg.globalAlpha=Math.min(1,(H+40-p.y)/140)*.94;pg.drawImage(leaf[p.i],-p.s/2,-p.s/2,p.s,p.s);pg.restore()}return true});requestAnimationFrame(rain)}
 addEventListener('resize',fit);
 const calmNow=()=>$('stage').dataset.at!=='world'||window.covered||document.hidden||$('veil').classList.contains('on');
 const auto=()=>{if(!calmNow()&&$('world').classList.contains('menu')&&!$('world').classList.contains('wishing')){rocket(R(.06,.94)*W,R(.08,.36)*H);if(Math.random()<.35)rocket(R(.06,.94)*W,R(.08,.36)*H)}setTimeout(auto,R(900,1900))};auto();
-$('world').addEventListener('pointerdown',e=>{if(e.target.closest('button,a,video,audio,#veil'))return;burst(e.clientX,Math.min(e.clientY,H*.55));if($('world').classList.contains('play'))$('world').classList.add('menu')});
+$('world').addEventListener('pointerdown',e=>{if(e.target.closest('button,a,video,audio,#veil'))return;burst(e.clientX,Math.min(e.clientY,H*.55));if($('world').classList.contains('play')&&performance.now()-began>7000)$('world').classList.add('menu')});
 
 
 /* ---- musik ---- */
@@ -490,15 +492,15 @@ let music=(()=>{let ctx,out,at=0,on=false,run=0,file=null,begun=0;const N={C:0,D
  return{start,begin:()=>on||start(0),toggle,show,time,step:n=>start((at+n+songs.length)%songs.length),pick:i=>i===at&&(on||ctx||file)?toggle():start(i)}})();
 /* ---- Spotify: kartu lagu mengendalikan pemutar resmi. Kalau Spotify tidak bisa dimuat, nada kotak musik tetap dipakai ---- */
 const link=API=>API.createController($('embed'),{uri:'spotify:track:'+bg.id,width:'100%',height:80},c=>{
- let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0;const id=()=>'spotify:track:'+songs[at].id;
- const show=()=>{$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by};
+ let at=0,on=false,pos=0,len=0,seen=0,moved=0,live=0,tried=0,cue=0,was0=null,once=0,pos0=0;const id=()=>'spotify:track:'+songs[at].id;
+ const show=()=>{$('stage').classList.toggle('playing',on);document.querySelectorAll('[data-song]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.song===at));document.querySelectorAll('[data-pp]').forEach(e=>e.innerHTML=use(on?'pse':'ply'));if($('with'))$('with').textContent=songs[at].title+', '+songs[at].by;$('now').textContent=songs[at].title};
  const load=()=>{const f=songs[at].from||0;cue=f;was0=null;(c.loadEntity||c.loadUri).call(c,id(),false,f)};
  const start=i=>{at=(i+songs.length)%songs.length;pos=len=0;moved=Date.now();load();c.play();show()};
- c.addListener('playback_update',({data:d})=>{pos=d.position/1000;len=d.duration/1000;const was=on;on=!d.isPaused;if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
+ c.addListener('playback_update',({data:d})=>{const L=len;pos=d.position/1000;len=d.duration/1000||L;const was=on,gone=pos0;on=!d.isPaused;pos0=pos;if(on)seen=1;if(on){if(was0!==null&&pos>was0&&pos-was0<3)live=1;was0=pos}
   /* pastikan mulai dari detik yang diminta; cuplikan 30 detik tetap dari awal */
   if(on&&cue&&len){const f=cue;cue=0;if(len<60){if(pos>f-3)c.seek(0)}else if(pos<f-1)c.seek(f)}
   
-  if(was&&!on&&len&&pos>=len-.6&&Date.now()-moved>3000){moved=Date.now();start(at+1);return}
+  if(was&&!on&&len&&(pos>=len-.6||gone>=len-1.6)&&Date.now()-moved>3000){moved=Date.now();start(len<60?at:at+1);return}
   if(was!==on)show()});
  /* coba putar begitu web dibuka; kalau browser menahannya, sentuhan pertama di mana saja yang memulai */
  const begin=()=>{if(live||Date.now()-tried<2500)return;tried=Date.now();c.play()};
