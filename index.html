@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<link rel="preload" as="image" href="bunga.webp"><title>Selamat tahun baru, kamu</title>
+<link rel="preload" as="image" href="bunga.webp?2"><title>Selamat tahun baru, kamu</title>
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="Selamat tahun baru, kamu">
 <meta property="og:description" content="Ada sesuatu untukmu. Ketuk amplopnya.">
@@ -97,8 +97,8 @@ const lily=c=>q=>{ring(q,3,150,40,c,{turn:.5,tip:1,vein:5});ring(q,3,150,44,c,{t
 const pink=['#a24d6b','#dc8ea7','#f8dde3'],blush=['#c08088','#efc2c3','#fdf0ec'],hot=['#85304f','#c4627f','#ecafbf'],yel=['#b98838','#e9c672','#faedc4'],cream=['#cfae78','#f3e3b9','#fffaf0'],blue=['#456196','#87a5d2','#dbe6f5'],deep=['#333f73','#6577b2','#b3bfe2'],white=['#b9bfd0','#f4f4f8','#ffffff'];
 window.flowerArt=()=>paint();const makers=[rose(pink),rose(blush),rose(yel),rose(blue),dahlia(yel),dahlia(hot),dahlia(blue,1),daisy(white,'#e5b64c','#b98434'),daisy(pink,'#e8c066','#b98838'),daisy(blue,'#eccd85','#bd8f3c'),sun,hydra([blue,deep,['#58799f','#a3bede','#e8f0f9']]),hydra([pink,blush,hot]),cosmos(hot,'#ebca78','#b78536'),cosmos(blush,0,0,true),cosmos(blue,'#f3e0a4','#bc9040'),lily(cream),lily(pink)];
 let art=null,small=null;
-/* foto bunga untuk pembuka: satu gambar berisi 4 x 2 bunga; kalau gagal dimuat, bunga lukisan yang dipakai */
-let real=[];const ready=new Promise(f=>{const m=new Image();m.onload=()=>{real=[0,1,2,3,4,5,6,7].map(i=>{const n=document.createElement('canvas');n.width=n.height=420;n.getContext('2d').drawImage(m,i%4*420,(i>>2)*420,420,420,0,0,420,420);return n});f()};m.onerror=f;m.src='bunga.webp'});
+/* foto bunga untuk pembuka: satu gambar berisi 3 x 3 bunga; kalau gagal dimuat, bunga lukisan yang dipakai */
+let real=[];const ready=new Promise(f=>{const m=new Image();m.onload=()=>{real=[0,1,2,3,4,5,6,7,8].map(i=>{const n=document.createElement('canvas');n.width=n.height=420;n.getContext('2d').drawImage(m,i%3*420,(i/3|0)*420,420,420,0,0,420,420);return n});f()};m.onerror=f;m.src='bunga.webp?2'});
 const paint=()=>art||=makers.map((m,i)=>{const o=document.createElement('canvas');o.width=o.height=S;const q=o.getContext('2d');q.translate(S/2,S/2);
  if(i%3===0)for(const a of [.6,2.9]){q.save();q.rotate(a);petal(q,157,30,['#4c6350','#7d9780','#b9c9b4'],1,5);q.restore()}
  m(q);const f=document.createElement('canvas');f.width=f.height=S;const g=f.getContext('2d');g.shadowColor='#4a183866';g.shadowBlur=12;g.shadowOffsetY=5;g.drawImage(o,8,6,S-16,S-16);return f});
