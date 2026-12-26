@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Selamat tahun baru, kamu</title>
+<link rel="preload" as="image" href="bunga.webp"><title>Selamat tahun baru, kamu</title>
 <meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="Selamat tahun baru, kamu">
 <meta property="og:description" content="Ada sesuatu untukmu. Ketuk amplopnya.">
@@ -97,6 +97,8 @@ const lily=c=>q=>{ring(q,3,150,40,c,{turn:.5,tip:1,vein:5});ring(q,3,150,44,c,{t
 const pink=['#a24d6b','#dc8ea7','#f8dde3'],blush=['#c08088','#efc2c3','#fdf0ec'],hot=['#85304f','#c4627f','#ecafbf'],yel=['#b98838','#e9c672','#faedc4'],cream=['#cfae78','#f3e3b9','#fffaf0'],blue=['#456196','#87a5d2','#dbe6f5'],deep=['#333f73','#6577b2','#b3bfe2'],white=['#b9bfd0','#f4f4f8','#ffffff'];
 window.flowerArt=()=>paint();const makers=[rose(pink),rose(blush),rose(yel),rose(blue),dahlia(yel),dahlia(hot),dahlia(blue,1),daisy(white,'#e5b64c','#b98434'),daisy(pink,'#e8c066','#b98838'),daisy(blue,'#eccd85','#bd8f3c'),sun,hydra([blue,deep,['#58799f','#a3bede','#e8f0f9']]),hydra([pink,blush,hot]),cosmos(hot,'#ebca78','#b78536'),cosmos(blush,0,0,true),cosmos(blue,'#f3e0a4','#bc9040'),lily(cream),lily(pink)];
 let art=null,small=null;
+/* foto bunga untuk pembuka: satu gambar berisi 4 x 2 bunga; kalau gagal dimuat, bunga lukisan yang dipakai */
+let real=[];const ready=new Promise(f=>{const m=new Image();m.onload=()=>{real=[0,1,2,3,4,5,6,7].map(i=>{const n=document.createElement('canvas');n.width=n.height=420;n.getContext('2d').drawImage(m,i%4*420,(i>>2)*420,420,420,0,0,420,420);return n});f()};m.onerror=f;m.src='bunga.webp'});
 const paint=()=>art||=makers.map((m,i)=>{const o=document.createElement('canvas');o.width=o.height=S;const q=o.getContext('2d');q.translate(S/2,S/2);
  if(i%3===0)for(const a of [.6,2.9]){q.save();q.rotate(a);petal(q,157,30,['#4c6350','#7d9780','#b9c9b4'],1,5);q.restore()}
  m(q);const f=document.createElement('canvas');f.width=f.height=S;const g=f.getContext('2d');g.shadowColor='#4a183866';g.shadowBlur=12;g.shadowOffsetY=5;g.drawImage(o,8,6,S-16,S-16);return f});
@@ -106,21 +108,23 @@ const lock=on=>{window.covered=on;document.documentElement.style.overflow=on?'hi
 const show=()=>{cover.className='on';wipe(0);cover.firstElementChild.style.opacity=1;mist.style.opacity=0;el.style.opacity=1;el.style.transform='';el.width=el.height=1;lock(true)};
 const hide=()=>{cover.className='';el.width=el.height=mist.width=mist.height=1;busy=false;lock(false);window.revealed?.()};
 let busy=false;
-const FILL=4.3,HOLD=6.4,FADE=2.4;
+const PHOTO=.85,FILL=4.3,HOLD=6.4,FADE=2.4;
 /* pudar dari atas ke bawah: p = 0 utuh, p = 1 hilang semua */
 const wipe=p=>{const m=p?`linear-gradient(to bottom,#0000 ${p*145-45}%,#000 ${p*145}%)`:'';cover.style.webkitMaskImage=m;cover.style.maskImage=m};
 const open=()=>{if(busy)return;busy=true;cover.classList.add('go');if(still){hide();return}
- paint();small=[];let d=Math.min(devicePixelRatio||1,innerWidth>900?1.25:1.75),W=innerWidth,H=innerHeight,far=Math.hypot(W,H)/2;
+ Promise.race([ready,new Promise(f=>setTimeout(f,3500))]).then(burstOpen)};
+const burstOpen=()=>{
+ paint();const pool=[...real,...(real.length?[13,14,7].map(i=>art[i]):art)],N=real.length;small=[];let d=Math.min(devicePixelRatio||1,innerWidth>900?1.25:1.75),W=innerWidth,H=innerHeight,far=Math.hypot(W,H)/2;
  el.width=W*d;el.height=H*d;const g=el.getContext('2d');
  const s=Math.max(92,Math.min(158,Math.sqrt(W*H)*.15)),gap=s*.5,fl=[];let last=-1;
- for(let y=-gap,row=0;y<H+gap;y+=gap*.87,row++)for(let x=-gap+(row%2)*gap/2;x<W+gap;x+=gap){const px=x+R(-.24,.24)*gap,py=y+R(-.24,.24)*gap,k=Math.hypot(px-W/2,py-H/2)/far;let a;do a=Math.random()*art.length|0;while(a===last);last=a;
+ for(let y=-gap,row=0;y<H+gap;y+=gap*.87,row++)for(let x=-gap+(row%2)*gap/2;x<W+gap;x+=gap){const px=x+R(-.24,.24)*gap,py=y+R(-.24,.24)*gap,k=Math.hypot(px-W/2,py-H/2)/far;let a;do a=N&&Math.random()<PHOTO?Math.random()*N|0:N+(Math.random()*(pool.length-N)|0);while(a===last);last=a;
   fl.push({x:px-W/2,y:py-H/2,t:.95+Math.pow(k,.85)*(FILL-1.5)+R(-.12,.3),s:s*R(.82,1.2),r:R(0,T),v:R(-.9,.9),w:R(1.7,2.7),p:R(0,T),spin:R(-.16,.16),far:k,a})}
  fl.sort((p,q)=>p.t-q.t);
  const LIFE=.75;let t0,chain=null,prev=0,slow=0;
  /* tiap bunga: goyang, geser sedikit, dan membesar-mengecil bergelombang dari tengah, tanpa berhenti */
  const put=(f,u,t)=>{const e=1-Math.pow(1-u,3),wave=Math.sin(t*2.6-f.far*7),z=f.s*(1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2))*(1.03+.065*wave*u),m=.62+.38*e;if(z<1)return;
   g.save();g.translate(W/2+f.x*m+Math.sin(t*f.w*.8+f.p)*f.s*.07,H/2+f.y*m+(t>HOLD?H*(.3+f.w*.08)*Math.pow((t-HOLD)/FADE,2):0)+Math.cos(t*f.w*.7+f.p)*f.s*.07);g.rotate(f.r+f.v*(1-e)+f.spin*(t-f.t)+Math.sin(t*f.w+f.p)*.2*u);g.drawImage(f.img,-z/2,-z/2,z,z);g.restore()};
- const px=Math.min(S,Math.ceil(s*1.2*d));fl.forEach(f=>f.img=(small[f.a]||=(()=>{const n=document.createElement('canvas');n.width=n.height=px;const c=n.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(art[f.a],0,0,px,px);return n})()));
+ const px=Math.min(420,Math.ceil(s*1.2*d));fl.forEach(f=>f.img=(small[f.a]||=(()=>{const n=document.createElement('canvas');n.width=n.height=px;const c=n.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(pool[f.a],0,0,px,px);return n})()));
  const canvas=(w,h)=>{const n=document.createElement('canvas');n.width=w;n.height=h;return n};
  const blur=()=>{if(!chain){chain={down:[],up:[]};let w=el.width,h=el.height;while(w>W/9){w=Math.max(1,w/2|0);h=Math.max(1,h/2|0);chain.down.push(canvas(w,h))}for(let i=0;i<3;i++){w*=2;h*=2;chain.up.push(canvas(w,h))}mist.width=w;mist.height=h}
   let src=el;for(const n of chain.down){n.getContext('2d').drawImage(src,0,0,n.width,n.height);src=n}
